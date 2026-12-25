@@ -24,7 +24,7 @@ const emit = defineEmits<{
   (e: 'dockItemClick', dockItem: DockItem): void
   (e: 'dockItemMiddleClick', dockItem: DockItem): void
   (e: 'settingsVisibilityChange'): void
-  (e: 'refresh'): void
+  (e: 'refresh', preserveScroll?: boolean): void
   (e: 'backToTop'): void
 }>()
 
@@ -161,8 +161,7 @@ function handleBackToTopOrRefresh(action: 'backToTop' | 'refresh' | 'auto' = 'au
     emit('backToTop')
   }
   else if (action === 'refresh') {
-    emit('refresh')
-    emit('backToTop')
+    emit('refresh', true)
   }
   else {
     if (reachTop.value)
@@ -358,6 +357,7 @@ const dockTransformStyle = computed((): { transform: string, transformOrigin: st
               <button
                 v-if="key === 1 || key === 2 && !reachTop"
                 class="back-to-top-or-refresh-btn"
+                :aria-label="$t(key === 1 ? 'common.operation.refresh' : 'common.operation.back_to_top')"
                 :class="{
                   inactive: hoveringDockItem.themeMode && isDark,
                 }"

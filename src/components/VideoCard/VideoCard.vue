@@ -72,6 +72,12 @@ const videoUrl = computed(() => {
 })
 
 const isInWatchLater = ref<boolean>(false)
+const watchLaterPending = ref(false)
+const canToggleWatchLater = computed(() => {
+  const video = props.video
+  return props.showWatcherLater && video && video.id > 0
+    && !video.roomid && !video.epid && props.type !== 'bangumi' && video.type !== 'bangumi'
+})
 const isHover = ref<boolean>(false)
 const mouseEnterTimeOut = ref()
 const mouseLeaveTimeOut = ref()
@@ -108,33 +114,24 @@ watch(() => isHover.value, async (newValue) => {
   }
 })
 
-function toggleWatchLater() {
-  if (!props.video)
+async function toggleWatchLater() {
+  if (!props.video || !canToggleWatchLater.value || watchLaterPending.value)
     return
 
-  if (!isInWatchLater.value) {
-    api.watchlater.saveToWatchLater({
-      aid: props.video.id,
-      csrf: getCSRF(),
-    })
-      .then((res) => {
-        if (res.code === 0)
-          isInWatchLater.value = true
-        else
-          toast.error(res.message)
-      })
+  const added = !isInWatchLater.value
+  const params = { aid: props.video.id, csrf: getCSRF() }
+  watchLaterPending.value = true
+  try {
+    const res = added
+      ? await api.watchlater.saveToWatchLater(params)
+      : await api.watchlater.removeFromWatchLater(params)
+    if (res.code === 0)
+      isInWatchLater.value = added
+    else
+      toast.error(res.message)
   }
-  else {
-    api.watchlater.removeFromWatchLater({
-      aid: props.video.id,
-      csrf: getCSRF(),
-    })
-      .then((res) => {
-        if (res.code === 0)
-          isInWatchLater.value = false
-        else
-          toast.error(res.message)
-      })
+  finally {
+    watchLaterPending.value = false
   }
 }
 
@@ -392,7 +389,9 @@ provide('getVideoType', () => props.type!)
 
               <!-- Watcher later button -->
               <button
-                v-if="showWatcherLater"
+                v-if="canToggleWatchLater"
+                :disabled="watchLaterPending"
+                :aria-label="$t(isInWatchLater ? 'common.remove_from_watch_later' : 'common.save_to_watch_later')"
                 pos="absolute top-0 right-0" z="2"
                 p="x-2 y-1" m="1"
                 rounded="$bew-radius"
@@ -533,8 +532,10 @@ provide('getVideoType', () => props.type!)
           url: videoUrl,
         }"
         :context-menu-styles="videoOptionsFloatingStyles"
+        :watch-later-added="canToggleWatchLater && !watchLaterPending ? isInWatchLater : null"
         @close="showVideoOptions = false"
         @removed="handleRemoved"
+        @toggle-watch-later="toggleWatchLater"
       />
       <!-- @reopen="handleMoreBtnClick" -->
     </Teleport>

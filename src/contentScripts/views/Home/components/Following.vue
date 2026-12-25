@@ -69,13 +69,13 @@ function initPageAction() {
     if (noMoreContent.value)
       return
 
-    getData()
+    await getData()
   }
   handlePageRefresh.value = async () => {
     if (isLoading.value)
       return
 
-    initData()
+    await initData()
   }
 }
 
@@ -87,9 +87,8 @@ async function initData() {
   videoList.value.length = 0
   noMoreContent.value = false
 
-  if (settings.value.followingTabShowLivestreamingVideos)
-    getLiveVideoList()
-  await getData()
+  const liveVideos = settings.value.followingTabShowLivestreamingVideos ? getLiveVideoList() : undefined
+  await Promise.all([liveVideos, getData()])
 }
 
 async function getData() {

@@ -27,11 +27,13 @@ common:
   please_log_in_first: 請先登入
   login: 登入
   save_to_watch_later: 稍後觀看
+  remove_from_watch_later: 從稍後觀看移除
   added: 已新增
   performance_impact_warn: 這個功能可能會降低效能！
   no_more_content: 沒有更多內容了
 
   operation:
+    back_to_top: 回到頂部
     add: 新增
     edit: 編輯
     delete: 刪除
@@ -130,7 +132,8 @@ settings:
     custom: 自訂
   customize_font_desc: |-
     對於喜歡舊字形的用戶，我們推薦 <a class="link" href="https://github.com/GuiWonder/Shanggu" target="_blank">Shanggu Fonts (尚古字型)</a> 和 <a class="link" href="https://github.com/ayaka14732/FanWunHak" target="_blank">Fan Wun Hak (繁媛黑體)</a>。
-    這些字型還具有將簡體中文轉換爲繁體/繁體中文的能力。
+    舊字形保留了傳統印刷字型的一些筆畫細節。例如「道」的走之旁在不同字型裡可以是一點或兩點，但文字內容不變。可依熟悉程度和閱讀習慣選用。
+    參閱 <a class="link" href="https://founder.acgvlyric.org/iu/doku.php/%E8%AA%AA%E6%96%87:%E9%8C%AF%E5%AD%97%E8%88%87%E5%82%B3%E7%B5%B1%E5%AD%97%E5%BD%A2" target="_blank">傳統字形範例</a>和 <a class="link" href="https://github.com/IBM/plex/issues/346" target="_blank">IBM Plex 的字形討論</a>。
   override_danmaku_font: 覆蓋彈幕字型
   override_danmaku_font_desc: >
     設定彈幕字型爲您的自訂字型以覆蓋預設值。影片播放器將無法在之後更改彈幕字型。

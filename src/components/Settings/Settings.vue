@@ -8,6 +8,7 @@ import { createTransformer } from '~/utils/transformer'
 import type { MenuItem } from './types'
 import { MenuType } from './types'
 
+const props = defineProps<{ homeFiltersRequest: number }>()
 const emit = defineEmits(['close'])
 
 const { t } = useI18n()
@@ -42,8 +43,9 @@ const scrollbarRef = ref()
 watch(
   () => activatedMenuItem.value,
   () => {
-    const osInstance = scrollbarRef.value.osInstance()
-    osInstance.elements().viewport.scrollTop = 0
+    const osInstance = scrollbarRef.value?.osInstance()
+    if (osInstance)
+      osInstance.elements().viewport.scrollTop = 0
   },
 )
 
@@ -100,6 +102,11 @@ const settingsMenuItems = computed((): MenuItem[] => {
 watch(() => settings.value.language, () => {
   setCurrentTitle()
 })
+
+watch(() => props.homeFiltersRequest, (request) => {
+  if (request)
+    changeMenuItem(MenuType.BewlyPages)
+}, { immediate: true })
 
 onMounted(() => {
   setCurrentTitle()
@@ -244,7 +251,10 @@ function setCurrentTitle() {
             <!-- <div h-80px mt--8 /> -->
 
             <Transition name="page-fade">
-              <Component :is="settingsMenu[activatedMenuItem as keyof typeof settingsMenu]" />
+              <Component
+                :is="settingsMenu[activatedMenuItem as keyof typeof settingsMenu]"
+                v-bind="activatedMenuItem === MenuType.BewlyPages ? { homeFiltersRequest } : {}"
+              />
             </Transition>
           </main>
         </OverlayScrollbarsComponent>

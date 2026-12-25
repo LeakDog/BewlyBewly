@@ -21,7 +21,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
-const { handleBackToTop, handlePageRefresh } = useBewlyApp()
+const { handleBackToTop, handlePageRefresh, handleReachBottom } = useBewlyApp()
 
 const gridClass = computed((): string => {
   if (props.gridLayout === 'adaptive') {
@@ -104,24 +104,24 @@ onActivated(() => {
 })
 
 function initPageAction() {
+  handleReachBottom.value = undefined
   handlePageRefresh.value = async () => {
     if (isLoading.value)
       return
-    initData()
+    await initData()
   }
 }
 
 function initData() {
   videoList.length = 0
   PgcList.length = 0
-  getData()
+  return getData()
 }
 
 function getData() {
   if ('seasonType' in activatedRankingType.value)
-    getRankingPgc()
-  else
-    getRankingVideos()
+    return getRankingPgc()
+  return getRankingVideos()
 }
 
 // onBeforeUnmount(() => {
@@ -132,7 +132,7 @@ function getRankingVideos() {
   videoList.length = 0
   emit('beforeLoading')
   isLoading.value = true
-  api.ranking.getRankingVideos({
+  return api.ranking.getRankingVideos({
     rid: activatedRankingType.value.rid,
     type: 'type' in activatedRankingType.value ? activatedRankingType.value.type : 'all',
   }).then((response: RankingResult) => {
@@ -149,7 +149,7 @@ function getRankingVideos() {
 function getRankingPgc() {
   PgcList.length = 0
   isLoading.value = true
-  api.ranking.getRankingPgc({
+  return api.ranking.getRankingPgc({
     season_type: activatedRankingType.value.seasonType,
   }).then((response: RankingPgcResult) => {
     if (response.code === 0)

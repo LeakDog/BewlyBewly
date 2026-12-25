@@ -70,7 +70,8 @@ function initPageAction() {
   }
 
   handlePageRefresh.value = async () => {
-    initData()
+    if (!isLoading.value)
+      await initData()
   }
 }
 

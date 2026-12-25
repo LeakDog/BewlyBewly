@@ -115,6 +115,7 @@ onActivated(() => {
 async function initData() {
   videoList.value.length = 0
   appVideoList.value.length = 0
+  noMoreContent.value = false
   await getData()
 }
 
@@ -143,18 +144,18 @@ function initPageAction() {
     if (noMoreContent.value)
       return
 
-    getData()
+    await getData()
   }
 
   handlePageRefresh.value = async () => {
     if (isLoading.value)
       return
 
-    initData()
+    await initData()
   }
 }
 
-async function getRecommendVideos() {
+async function getRecommendVideos(remainingAttempts = 2) {
   try {
     let i = 0
     if (!filterFunc.value || (videoList.value.length < PAGE_SIZE && filterFunc.value)) {
@@ -225,16 +226,15 @@ async function getRecommendVideos() {
     const filledItems = videoList.value.filter(video => video.item)
     videoList.value = filledItems
 
-    if (!needToLoginFirst.value) {
+    if (remainingAttempts > 0 && !needToLoginFirst.value && !noMoreContent.value) {
       await nextTick()
-      if (!await haveScrollbar() || filledItems.length < PAGE_SIZE || filledItems.length < 1) {
-        getRecommendVideos()
-      }
+      if (!await haveScrollbar() || filledItems.length < PAGE_SIZE)
+        await getRecommendVideos(remainingAttempts - 1)
     }
   }
 }
 
-async function getAppRecommendVideos() {
+async function getAppRecommendVideos(remainingAttempts = 2) {
   try {
     let i = 0
     if (!appFilterFunc.value || (appVideoList.value.length < PAGE_SIZE && appFilterFunc.value)) {
@@ -304,11 +304,10 @@ async function getAppRecommendVideos() {
     const filledItems = appVideoList.value.filter(video => video.item)
     appVideoList.value = filledItems
 
-    if (!needToLoginFirst.value) {
+    if (remainingAttempts > 0 && !needToLoginFirst.value) {
       await nextTick()
-      if (!await haveScrollbar() || filledItems.length < PAGE_SIZE || filledItems.length < 1) {
-        getAppRecommendVideos()
-      }
+      if (!await haveScrollbar() || filledItems.length < PAGE_SIZE)
+        await getAppRecommendVideos(remainingAttempts - 1)
     }
   }
 }

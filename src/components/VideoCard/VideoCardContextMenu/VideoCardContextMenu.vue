@@ -13,11 +13,13 @@ import DislikeDialog from './components/DislikeDialog.vue'
 const props = defineProps<{
   video: Video
   contextMenuStyles: CSSProperties
+  watchLaterAdded: boolean | null
 }>()
 const emit = defineEmits<{
   (event: 'removed', selectedOpt?: { dislikeReasonId: number }): void
   (event: 'close'): void
   (event: 'reopen'): void
+  (event: 'toggleWatchLater'): void
 }>()
 
 const getVideoType = inject<() => string>('getVideoType')!
@@ -46,6 +48,7 @@ enum VideoOption {
   CopyVideoLink,
   CopyBVNumber,
   CopyAVNumber,
+  ToggleWatchLater,
 }
 
 const commonOptions = computed((): { command: VideoOption, name: string, icon: string, color?: string }[][] => {
@@ -68,6 +71,13 @@ const commonOptions = computed((): { command: VideoOption, name: string, icon: s
       { command: VideoOption.ViewTheOriginalCover, name: t('video_card.operation.view_the_original_cover'), icon: 'i-solar:gallery-minimalistic-bold-duotone' },
     ],
   ]
+  if (props.watchLaterAdded !== null) {
+    result[2].unshift({
+      command: VideoOption.ToggleWatchLater,
+      name: t(props.watchLaterAdded ? 'common.remove_from_watch_later' : 'common.save_to_watch_later'),
+      icon: 'i-mingcute:carplay-line',
+    })
+  }
   if (getVideoType() === 'bangumi' || getVideoType() === 'live') {
     result = result.map((group) => {
       return group.filter((opt) => {
@@ -133,6 +143,10 @@ function handleCommonCommand(command: VideoOption) {
 
     case VideoOption.ViewTheOriginalCover:
       window.open(props.video.cover, '_blank')
+      handleClose()
+      break
+    case VideoOption.ToggleWatchLater:
+      emit('toggleWatchLater')
       handleClose()
       break
   }

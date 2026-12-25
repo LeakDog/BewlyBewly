@@ -13,8 +13,15 @@ import SearchPage from '../SearchPage/SearchPage.vue'
 import FilterByTitleTable from './components/FilterByTitleTable.vue'
 import FilterByUserTable from './components/FilterByUserTable.vue'
 
+const props = defineProps<{ homeFiltersRequest: number }>()
 const mainStore = useMainStore()
 const toast = useToast()
+const filtersGroup = ref<InstanceType<typeof SettingsItemGroup>>()
+
+watchEffect(() => {
+  if (props.homeFiltersRequest)
+    filtersGroup.value?.$el.scrollIntoView({ block: 'start' })
+}, { flush: 'post' })
 
 const showSearchPageModeSharedSettings = ref<boolean>(false)
 const showQRCodeDialog = ref<boolean>(false)
@@ -271,6 +278,8 @@ function handleToggleHomeTab(tab: any) {
     </SettingsItemGroup>
 
     <SettingsItemGroup
+      ref="filtersGroup"
+      scroll-mt-80px
       :title="$t('settings.group_recommendation_filters')"
       :desc="$t('settings.group_recommendation_filters_desc')"
     >

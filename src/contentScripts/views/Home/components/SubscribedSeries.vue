@@ -80,14 +80,12 @@ function initPageAction() {
       noMoreContentWarning.value = true
       return
     }
-    getData()
+    await getData()
   }
   handlePageRefresh.value = async () => {
     if (isLoading.value)
       return
-    if (isLoading.value)
-      return
-    initData()
+    await initData()
   }
 }
 

@@ -4,9 +4,14 @@ import { useI18n } from 'vue-i18n'
 
 import { BewlyPage } from '../types'
 
+const props = defineProps<{ homeFiltersRequest: number }>()
 const { t } = useI18n()
 
 const activePage = ref<BewlyPage>(BewlyPage.Home)
+watch(() => props.homeFiltersRequest, (request) => {
+  if (request)
+    activePage.value = BewlyPage.Home
+})
 
 const pages = [
   {
@@ -52,7 +57,10 @@ const pages = [
     <!-- Content -->
     <div class="flex-1 p-4">
       <Transition name="page-fade">
-        <Component :is="pages.find(page => page.value === activePage)?.component" />
+        <Component
+          :is="pages.find(page => page.value === activePage)?.component"
+          v-bind="activePage === BewlyPage.Home ? { homeFiltersRequest } : {}"
+        />
       </Transition>
     </div>
   </div>

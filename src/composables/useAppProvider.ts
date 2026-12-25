@@ -6,11 +6,12 @@ export interface BewlyAppProvider {
   activatedPage: Ref<AppPage>
   reachTop: Ref<boolean>
   mainAppRef: Ref<HTMLElement>
-  handleReachBottom: Ref<(() => void) | undefined>
-  handlePageRefresh: Ref<(() => void) | undefined>
+  handleReachBottom: Ref<(() => void | Promise<void>) | undefined>
+  handlePageRefresh: Ref<(() => void | Promise<void>) | undefined>
   handleBackToTop: (targetScrollTop?: number) => void
   haveScrollbar: () => Promise<boolean>
   openIframeDrawer: (url: string) => void
+  openHomeFilters: () => void
 }
 
 export function useBewlyApp(): BewlyAppProvider {

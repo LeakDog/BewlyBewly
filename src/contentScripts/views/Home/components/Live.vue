@@ -53,13 +53,13 @@ function initPageAction() {
     if (noMoreContent.value)
       return
 
-    getData()
+    await getData()
   }
   handlePageRefresh.value = async () => {
     if (isLoading.value)
       return
 
-    initData()
+    await initData()
   }
 }
 

@@ -27,11 +27,13 @@ common:
   please_log_in_first: Please log in first
   login: Login
   save_to_watch_later: Save to Watch later
+  remove_from_watch_later: Remove from Watch Later
   added: Added
   performance_impact_warn: This feature may cause performance *DECREASE*!
   no_more_content: No more content now, owari da
 
   operation:
+    back_to_top: Back to top
     add: Add
     edit: Edit
     delete: Delete
@@ -132,7 +134,8 @@ settings:
     custom: Custom
   customize_font_desc: |-
     For users who favor the old form of Chinese characters, we recommend <a class="link" href="https://github.com/GuiWonder/Shanggu" target="_blank">Shanggu Fonts (尚古字型)</a> and <a class="link" href="https://github.com/ayaka14732/FanWunHak" target="_blank">Fan Wun Hak (繁媛黑體)</a>.
-    These fonts also possess the capability to convert simplified Chinese into traditional characters.
+    Older forms preserve details found in traditional print typography. For example, fonts may draw the ⻌ component in 「道」 with one dot or two, without changing the text. Choose the forms you find familiar or easier to read.
+    See <a class="link" href="https://founder.acgvlyric.org/iu/doku.php/%E8%AA%AA%E6%96%87:%E9%8C%AF%E5%AD%97%E8%88%87%E5%82%B3%E7%B5%B1%E5%AD%97%E5%BD%A2" target="_blank">examples of traditional glyph forms</a> and <a class="link" href="https://github.com/IBM/plex/issues/346" target="_blank">the IBM Plex discussion</a>.
   override_danmaku_font: Override danmaku font
   override_danmaku_font_desc: >
     Set the danmaku font to your customized font to override the default. The video player won't be able to change it afterwards.

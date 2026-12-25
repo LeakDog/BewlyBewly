@@ -17,6 +17,12 @@ const mainStore = useMainStore()
 const settingsStore = useSettingsStore()
 const { isDark } = useDark()
 const [showSettings, toggleSettings] = useToggle(false)
+const homeFiltersRequest = ref(0)
+let nextHomeFiltersRequest = 0
+watch(showSettings, (visible) => {
+  if (!visible)
+    homeFiltersRequest.value = 0
+})
 // The address bar can show a video while the homepage stays mounted behind its drawer.
 const isHomeDocument = isHomePage() && !isInIframe()
 
@@ -40,9 +46,10 @@ const pages = {
   [AppPage.Moments]: defineAsyncComponent(() => import('./Moments/Moments.vue')),
 }
 const mainAppRef = ref<HTMLElement>() as Ref<HTMLElement>
-const handlePageRefresh = ref<() => void>()
-const handleReachBottom = ref<() => void>()
-const handleThrottledPageRefresh = useThrottleFn(() => handlePageRefresh.value?.(), 500)
+const bewlyPageRef = ref<HTMLElement>()
+const handlePageRefresh = ref<() => void | Promise<void>>()
+const handleReachBottom = ref<() => void | Promise<void>>()
+const handleThrottledPageRefresh = useThrottleFn(handleDockRefresh, 500)
 const handleThrottledReachBottom = useThrottleFn(() => handleReachBottom.value?.(), 500)
 const handleThrottledBackToTop = useThrottleFn(() => handleBackToTop(), 1000)
 const reachTop = ref<boolean>(true)
@@ -231,6 +238,51 @@ function handleBackToTop(targetScrollTop = 0 as number) {
   iframePageRef.value?.handleBackToTop()
 }
 
+function openHomeFilters() {
+  homeFiltersRequest.value = ++nextHomeFiltersRequest
+  showSettings.value = true
+}
+
+async function handleDockRefresh(independent = false) {
+  const page = bewlyPageRef.value?.querySelector<HTMLElement>('.bewly-home-page')
+  const content = page?.querySelector('main')
+  const refresh = handlePageRefresh.value
+  if (!independent || !showBewlyPage.value || activatedPage.value !== AppPage.Home || !page || !content) {
+    const pending = refresh?.()
+    if (independent)
+      handleThrottledBackToTop()
+    await pending
+    return
+  }
+
+  if (!refresh || page.style.minHeight)
+    return
+
+  // Keep the scroll range while the current tab replaces its old cards with loading placeholders.
+  const scrollTop = window.scrollY
+  page.style.minHeight = `${page.offsetHeight}px`
+  page.style.overflowAnchor = 'none'
+  try {
+    await refresh()
+    await nextTick()
+
+    // Deeper positions may need more than the first page of freshly loaded cards.
+    for (let i = 0; i < 3 && page.isConnected && handlePageRefresh.value === refresh; i++) {
+      const bottom = content.getBoundingClientRect().bottom
+      if (window.scrollY !== scrollTop || bottom >= window.innerHeight)
+        break
+      await handleReachBottom.value?.()
+      await nextTick()
+      if (content.getBoundingClientRect().bottom <= bottom)
+        break
+    }
+  }
+  finally {
+    page.style.minHeight = ''
+    page.style.overflowAnchor = ''
+  }
+}
+
 function openIframeDrawer(url: string) {
   const isSameOrigin = (origin: URL, destination: URL) =>
     origin.protocol === destination.protocol && origin.host === destination.host && origin.port === destination.port
@@ -305,6 +357,7 @@ provide<BewlyAppProvider>('BEWLY_APP', {
   handlePageRefresh,
   handleReachBottom,
   openIframeDrawer,
+  openHomeFilters,
   haveScrollbar,
 })
 </script>
@@ -324,7 +377,7 @@ provide<BewlyAppProvider>('BEWLY_APP', {
 
     <!-- Settings -->
     <KeepAlive>
-      <Settings v-if="showSettings" z-10002 @close="showSettings = false" />
+      <Settings v-if="showSettings" :home-filters-request="homeFiltersRequest" z-10002 @close="showSettings = false" />
     </KeepAlive>
 
     <!-- Dock & RightSideButtons -->
@@ -368,7 +421,10 @@ provide<BewlyAppProvider>('BEWLY_APP', {
     </div>
 
     <Transition name="fade">
-      <main v-if="showBewlyPage" relative min-h-100dvh m-auto max-w="$bew-page-max-width">
+      <main
+        v-if="showBewlyPage" ref="bewlyPageRef" relative min-h-100dvh m-auto
+        max-w="$bew-page-max-width"
+      >
         <div
           p="t-[calc(var(--bew-top-bar-height)+10px)]" m-auto
           w="lg:[calc(100%-200px)] [calc(100%-150px)]"

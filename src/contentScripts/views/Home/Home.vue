@@ -12,7 +12,7 @@ import type { GridLayoutIcon } from './types'
 import { HomeSubPage } from './types'
 
 const mainStore = useMainStore()
-const { handleBackToTop } = useBewlyApp()
+const { handleBackToTop, openHomeFilters } = useBewlyApp()
 const handleThrottledBackToTop = useThrottleFn((targetScrollTop: number = 0) => handleBackToTop(targetScrollTop), 1000)
 
 const activatedPage = ref<HomeSubPage>(HomeSubPage.ForYou)
@@ -129,7 +129,7 @@ function toggleTabContentLoading(loading: boolean) {
 </script>
 
 <template>
-  <div>
+  <div class="bewly-home-page">
     <!-- Home search page mode background -->
     <Transition name="bg">
       <div
@@ -191,14 +191,14 @@ function toggleTabContentLoading(loading: boolean) {
 
       <header
         pos="sticky top-[calc(var(--bew-top-bar-height)+10px)]" w-full z-9 m="b-4" duration-300
-        ease-in-out flex="~ justify-between items-start gap-4"
+        ease-in-out flex="~ items-start gap-2 sm:gap-4"
         :class="{ hide: shouldMoveTabsUp }"
       >
         <section
           v-if="!(!settings.alwaysShowTabsOnHomePage && currentTabs.length === 1)"
           style="backdrop-filter: var(--bew-filter-glass-1)"
           bg="$bew-elevated" p-1
-          w="[calc(100vw-280px)]" max-w="fit"
+          min-w-0 max-w-full
           h-38px rounded-full
           text="sm"
           shadow="[var(--bew-shadow-1),var(--bew-shadow-edge-glow-1)]"
@@ -235,6 +235,22 @@ function toggleTabContentLoading(loading: boolean) {
             </button>
           </OverlayScrollbarsComponent>
         </section>
+
+        <Tooltip :content="$t('settings.group_recommendation_filters')" placement="bottom-left">
+          <button
+            type="button"
+            :aria-label="$t('settings.group_recommendation_filters')"
+            style="backdrop-filter: var(--bew-filter-glass-1)"
+            grid place-items-center shrink-0 w-38px h-38px
+            rounded-full
+            bg="$bew-elevated hover:$bew-fill-2" text="$bew-text-2 hover:$bew-text-1"
+            shadow="[var(--bew-shadow-1),var(--bew-shadow-edge-glow-1)]"
+            border="1 $bew-border-color" duration-300
+            @click="openHomeFilters"
+          >
+            <span i-mingcute:filter-line aria-hidden="true" />
+          </button>
+        </Tooltip>
 
         <div
           v-if="settings.enableGridLayoutSwitcher"
