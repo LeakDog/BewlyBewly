@@ -12,9 +12,16 @@ BewlyBewly 是一个用于自定义 Bilibili 首页和其他常用页面的浏�
 - 粤语翻译暂停维护，现有翻译仍可使用。
 - 欢迎在本仓库的 [Issues](https://github.com/LeakDog/BewlyBewly/issues) 报告问题或提出建议，不承诺回复时限。
 
-## 在 Chrome 中从源码安装
+## 在 Chrome 中安装
 
-社区维护版尚未公开发布。克隆或下载本仓库，安装 [Node.js](https://nodejs.org/) 和 [pnpm](https://pnpm.io/)，然后在本仓库根目录运行：
+1. 从 [GitHub 最新发布](https://github.com/LeakDog/BewlyBewly/releases/latest) 下载 `extension.zip`，解压到可以长期保留的文件夹。
+2. 打开 `chrome://extensions/`，启用**开发者模式**，点击**加载已解压的扩展程序**，选择含有 `manifest.json` 的文件夹。
+
+从旧商店版切换时，请先在「设置 → 关于」导出设置，再停用旧扩展并将设置导入新版。更新已解压安装的版本时，在原文件夹替换扩展文件，然后在 Chrome 点击「重新加载」。
+
+### 从源码构建
+
+克隆或下载本仓库，安装 [Node.js](https://nodejs.org/) 和 [pnpm](https://pnpm.io/)，然后在本仓库根目录运行：
 
 ```sh
 pnpm install --frozen-lockfile

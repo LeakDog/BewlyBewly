@@ -12,9 +12,16 @@ BewlyBewly 係一個可以自訂 Bilibili 主頁同其他常用頁面嘅瀏覽�
 - 廣東話翻譯暫停維護，現有翻譯仲用得。
 - 想報 bug 或者提建議，可以去本 repo 嘅 [Issues](https://github.com/LeakDog/BewlyBewly/issues)，冇保證幾時覆。
 
-## 喺 Chrome 用原始碼安裝
+## 喺 Chrome 安裝
 
-社群維護版仲未公開發佈。複製或者下載呢個 repo，裝好 [Node.js](https://nodejs.org/) 同 [pnpm](https://pnpm.io/)，再喺 repo 根目錄執行：
+1. 喺 [GitHub 最新發佈](https://github.com/LeakDog/BewlyBewly/releases/latest) 下載 `extension.zip`，解壓縮去一個可以長期留低嘅資料夾。
+2. 打開 `chrome://extensions/`，開啟**開發人員模式**，撳**載入未封裝項目**，揀有 `manifest.json` 嘅資料夾。
+
+如果由舊商店版轉過嚟，先喺「設定 → 關於」匯出設定，再停用舊擴充功能，跟住將設定匯入新版。要更新已經用未封裝方式裝好嘅版本，就喺原本資料夾換入新檔案，再喺 Chrome 撳「重新載入」。
+
+### 用原始碼建置
+
+複製或者下載呢個 repo，裝好 [Node.js](https://nodejs.org/) 同 [pnpm](https://pnpm.io/)，再喺 repo 根目錄執行：
 
 ```sh
 pnpm install --frozen-lockfile

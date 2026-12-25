@@ -12,9 +12,16 @@ BewlyBewly is a browser extension that customizes the Bilibili homepage and othe
 - Cantonese translation maintenance is paused. The existing translation remains available.
 - [Report bugs or suggest improvements](https://github.com/LeakDog/BewlyBewly/issues). There is no guaranteed response time.
 
-## Install from source in Chrome
+## Install in Chrome
 
-The community-maintained version does not have a public release yet. Clone or download this repository and install [Node.js](https://nodejs.org/) and [pnpm](https://pnpm.io/). Run these commands in the repository root:
+1. Download `extension.zip` from the [latest GitHub Release](https://github.com/LeakDog/BewlyBewly/releases/latest) and extract it to a folder you can keep.
+2. Open `chrome://extensions/`, enable **Developer mode**, click **Load unpacked**, and select the folder containing `manifest.json`.
+
+If you are switching from the old store version, export your settings from **Settings → About** first, disable the old extension, and import the settings into the new one. To update an existing unpacked installation, replace its files in the same folder and click **Reload** in Chrome.
+
+### Build from source
+
+Clone or download this repository and install [Node.js](https://nodejs.org/) and [pnpm](https://pnpm.io/). Run these commands in the repository root:
 
 ```sh
 pnpm install --frozen-lockfile
