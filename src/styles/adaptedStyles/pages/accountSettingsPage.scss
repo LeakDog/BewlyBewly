@@ -1,10 +1,15 @@
 .bewly-design.accountSettingsPage {
-  // #region theme color adaption part
-  // Increase the priority of the style inside by writing a non-existent selector in `:not()`
-  :not(foobar) {
-    // do nothing..
+  &.modify-fonts {
+    .security-top-header-content .security-top-right .right-title-txt,
+    .security-top-header-content .security-top-right .right-title-info span,
+    .security-top-header-content .security-top-right .right-login-time,
+    .security-top-header-content .security-top-right .right-login-location,
+    .home-card-wp .home-card-content-title,
+    .home-card-wp .home-card-content-info,
+    .indentify-page select {
+      font-family: var(--bew-fonts);
+    }
   }
-  // #endregion
 
   // #region dark mode adaption part
   &.dark {
@@ -13,9 +18,138 @@
       filter: invert(1) hue-rotate(180deg);
     }
 
+    #app:has(.security-home-wp, .common-flow .security-nav),
+    .security-home-wp {
+      background-color: var(--bew-bg);
+    }
+
+    .security-home-wp {
+      .security-top-header {
+        background-color: var(--bew-content-solid);
+        background-blend-mode: multiply;
+      }
+
+      .home-card-wp {
+        background-color: var(--bew-elevated-solid);
+        box-shadow: var(--bew-shadow-1);
+      }
+
+      .home-card-content-title,
+      .security-top-header-content .security-top-right .right-login-location span {
+        color: var(--bew-text-1);
+      }
+
+      .home-card-content-info,
+      .security-top-header-content .security-top-right .right-title-info span,
+      .security-top-header-content .security-top-right .right-login-time,
+      .security-top-header-content .security-top-right .right-login-location,
+      .hom-card-btn:not([type="warning-middle"]) {
+        color: var(--bew-text-2);
+      }
+
+      .hom-card-btn:not([type="warning-middle"]) {
+        border-color: var(--bew-border-color);
+      }
+
+      .hom-card-btn:hover {
+        background-color: var(--bew-fill-1);
+      }
+    }
+
+    .common-flow {
+      .nav-tab__title,
+      .common-flow__info {
+        color: var(--bew-text-2);
+      }
+
+      .common-flow__info label {
+        color: var(--bew-theme-color);
+      }
+
+      .select__tab {
+        background-color: var(--bew-elevated-solid);
+        border-color: var(--bew-border-color);
+
+        &:hover {
+          background-color: var(--bew-elevated-solid-hover);
+        }
+      }
+    }
+
+    .indentify-page {
+      background-color: var(--bew-elevated-solid);
+      border-color: var(--bew-border-color);
+
+      .identify-tips,
+      .identify-form select,
+      .identify-form input:not([type="checkbox"]) {
+        background-color: var(--bew-content-solid);
+      }
+
+      .identify-head,
+      .identify-footer,
+      .identify-notic,
+      .identify-form select,
+      .identify-form input:not([type="checkbox"]) {
+        border-color: var(--bew-border-color);
+      }
+
+      .identify-head::before {
+        background-color: var(--bew-theme-color);
+      }
+
+      .identify-head p,
+      .identify-tips h1 {
+        color: var(--bew-theme-color);
+      }
+
+      .identify-tips .content .tips-box,
+      .identify-proto__txt,
+      .attention,
+      .identify-form label {
+        color: var(--bew-text-2);
+      }
+
+      .identify-form p,
+      .identify-form select,
+      .identify-form input:not([type="checkbox"]) {
+        color: var(--bew-text-1);
+      }
+
+      .identify-form .qr-code__txt {
+        color: var(--bew-text-2);
+      }
+
+      .identify-component .identify-content .identify-container .identify-proto input:not(:checked) {
+        background-color: var(--bew-content-solid);
+        border-color: var(--bew-border-color);
+      }
+
+      .identify-form select {
+        color-scheme: dark;
+      }
+
+      // These original illustrations have their own light background and text.
+      .qr-tip__txt {
+        color: var(--bew-text-auto);
+      }
+
+      .qr-code__code {
+        background-color: white;
+        border-color: var(--bew-border-color);
+      }
+    }
+
     // The overview and profile form use theme colors directly; keep the filter for other panels.
     .security_content:not(:has(.secuity-right-home, .user-setting-warp)) {
       filter: invert(0.98) hue-rotate(180deg) brightness(1.1);
+      color: var(--bew-text-auto);
+
+      input,
+      select,
+      textarea {
+        color-scheme: light;
+      }
 
       img,
       video,
