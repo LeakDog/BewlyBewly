@@ -166,7 +166,7 @@ async function checkGitHubRelease() {
         </p>
         <p text="sm $bew-text-2">
           {{ $t('settings.about_repository') }}:
-          <a :href="homepage" target="_blank" rel="noopener noreferrer" text="$bew-theme-color">{{ forkRepository }}</a>
+          <a :href="homepage" target="_blank" rel="noopener noreferrer" un-text="$bew-theme-color">{{ forkRepository }}</a>
         </p>
         <p text="sm $bew-text-2">
           {{ $t('settings.about_build_time') }}:
