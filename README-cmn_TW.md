@@ -11,6 +11,7 @@ BewlyBewly 是一套用於自訂 Bilibili 首頁及其他常用頁面的瀏覽�
 - 優先維護 Chrome，其他瀏覽器不保證取得同等支援。
 - 廣東話翻譯暫停維護，現有翻譯仍可使用。
 - 歡迎在此儲存庫的 [Issues](https://github.com/LeakDog/BewlyBewly/issues) 回報問題或提出建議，不承諾回覆時限。
+- 歡迎在 [Issues](https://github.com/LeakDog/BewlyBewly/issues) 提供尚未適配的 B 站頁面，或分享改善現有頁面版面、配色和控制項的想法。請盡量附上頁面連結、對應分頁或進入步驟，以及遮蔽個人資訊的截圖；如果有樣式構想，可以說明希望保留或調整哪些地方，也可以附上現有的 BewlyBewly 頁面作為參考。
 
 ## 在 Chrome 中安裝
 

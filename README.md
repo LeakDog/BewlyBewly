@@ -11,6 +11,7 @@ BewlyBewly is a browser extension that customizes the Bilibili homepage and othe
 - Chrome is the priority. Other browsers may receive less support.
 - Cantonese translation maintenance is paused. The existing translation remains available.
 - [Report bugs or suggest improvements](https://github.com/LeakDog/BewlyBewly/issues). There is no guaranteed response time.
+- Found a Bilibili page BewlyBewly hasn't adapted yet, or have an idea for improving its layout, colors, or controls? We'd love to hear about it in [Issues](https://github.com/LeakDog/BewlyBewly/issues). A page URL, the affected tab or steps to reach it, and a screenshot with personal information redacted are helpful. If you have a design idea, tell us what you'd keep or change, or link to an existing BewlyBewly page as a reference.
 
 ## Install in Chrome
 
