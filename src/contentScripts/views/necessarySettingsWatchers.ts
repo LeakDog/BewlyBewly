@@ -1,5 +1,6 @@
 import { useI18n } from 'vue-i18n'
 
+import { watchPageFont } from '~/contentScripts/watchPageFont'
 import { LanguageType } from '~/enums/appEnums'
 import { accessKey, settings } from '~/logic'
 import { getUserID, injectCSS } from '~/utils/main'
@@ -49,35 +50,7 @@ export function setupNecessarySettingsWatchers() {
     { immediate: true },
   )
 
-  watch(
-    [() => settings.value.customizeFont, () => settings.value.fontFamily],
-    () => {
-      if (typeof settings.value.customizeFont === 'boolean')
-        settings.value.customizeFont = 'recommend'
-
-      // Set the default font family
-      if (!settings.value.fontFamily && settings.value.customizeFont !== 'custom') {
-        /* Do not wrap following line */
-        settings.value.fontFamily = `CJKEmDash, Numbers, Onest, ShangguSansSCVF, -apple-system, BlinkMacSystemFont, InterVariable, Inter, "Segoe UI", Cantarell, "Noto Sans", "Roboto Flex", Roboto, sans-serif, ui-sans-serif, system-ui, "Apple Color Emoji", "Twemoji Mozilla", "Noto Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", emoji`
-      }
-
-      // Remove the custom fonts first
-      document.documentElement.style.removeProperty('--bew-custom-fonts')
-
-      // Under default settings, revert to Bilibili's original font-family
-      if (settings.value.customizeFont === 'default') {
-        document.documentElement.classList.remove('modify-fonts')
-      }
-      else if (settings.value.customizeFont === 'recommend') {
-        document.documentElement.classList.add('modify-fonts')
-      }
-      else {
-        document.documentElement.classList.add('modify-fonts')
-        document.documentElement.style.setProperty('--bew-custom-fonts', settings.value.fontFamily)
-      }
-    },
-    { immediate: true },
-  )
+  watchPageFont()
 
   let danmakuFontStyleEl: HTMLStyleElement | null = null
   watch(

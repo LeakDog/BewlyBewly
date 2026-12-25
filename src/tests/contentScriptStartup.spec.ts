@@ -42,7 +42,8 @@ beforeEach(() => {
 afterEach(() => {
   vi.restoreAllMocks()
   document.documentElement.classList.remove('bewly-design')
-  document.documentElement.classList.remove('feedChannelPage', 'popularPage', 'musicPage')
+  document.documentElement.classList.remove('feedChannelPage', 'popularPage', 'musicPage', 'accountSettingsPage', 'accountDestinationPage', 'creativeCenterPage', 'forceDark', 'modify-fonts', 'dark')
+  document.documentElement.style.removeProperty('--bew-custom-fonts')
   document.documentElement.querySelectorAll(':scope > style').forEach(style => style.remove())
   document.body.replaceChildren()
 })
@@ -93,6 +94,7 @@ it.each([
   ['https://www.bilibili.com/v/popular/music', 'popularPage'],
   ['https://music.bilibili.com/pc/music-center/', 'musicPage'],
   ['https://music.bilibili.com/pc/rank#chart', 'musicPage'],
+  ['https://member.bilibili.com/', 'creativeCenterPage'],
 ])('mounts on %s and assigns its page style class', async (url, pageClass) => {
   vi.spyOn(document, 'URL', 'get').mockReturnValue(url)
 
@@ -102,6 +104,29 @@ it.each([
     expect(document.getElementById('bewly')).not.toBeNull()
     expect(document.documentElement.classList.contains(pageClass)).toBe(true)
   })
+})
+
+it.each([
+  ['https://passport.bilibili.com/account/security?from=account', 'accountSettingsPage'],
+  ['https://live.bilibili.com/p/html/live-fansmedal-wall/', 'accountDestinationPage'],
+  ['https://pay.bilibili.com/pay-v2-web/bcoin_index', 'accountDestinationPage'],
+  ['https://pay.bilibili.com/paywallet-fe/bb_balance.html', 'accountDestinationPage'],
+  ['https://link.bilibili.com/p/center/index#/user-center', 'accountDestinationPage'],
+])('applies only native-page styling on %s', async (url, pageClass) => {
+  vi.spyOn(document, 'URL', 'get').mockReturnValue(url)
+  get.mockResolvedValue({ settings: JSON.stringify({ theme: 'dark', customizeFont: 'custom', fontFamily: 'Arial', useOriginalBilibiliTopBar: false }) })
+  const html = document.documentElement
+
+  await import('~/contentScripts/index')
+
+  await vi.waitFor(() => {
+    expect(html.classList.contains(pageClass)).toBe(true)
+    expect(html.classList.contains('bewly-design')).toBe(true)
+    expect(html.classList.contains('dark')).toBe(true)
+    expect(html.style.getPropertyValue('--bew-custom-fonts')).toBe('Arial')
+  })
+  expect(html.classList.contains('remove-top-bar')).toBe(false)
+  expect(document.getElementById('bewly')).toBeNull()
 })
 
 it('replaces the homepage without detaching the crxMouse overlay', async () => {

@@ -1,6 +1,7 @@
 import '~/styles'
 import 'uno.css'
 
+import { usePreferredDark } from '@vueuse/core'
 import { createApp } from 'vue'
 
 import { useDark } from '~/composables/useDark'
@@ -8,13 +9,14 @@ import { BEWLY_MOUNTED } from '~/constants/globalEvents'
 import { settings, settingsReady } from '~/logic'
 import { setupApp } from '~/logic/common-setup'
 import RESET_BEWLY_CSS from '~/styles/reset.css?raw'
-import { isFeedChannelPage, isMusicPage, isPopularPage } from '~/utils/bilibiliPages'
+import { isAccountDestinationPage, isCreativeCenterPage, isFeedChannelPage, isMusicPage, isPassportSecurityPage, isPopularPage } from '~/utils/bilibiliPages'
 import { runWhenIdle } from '~/utils/lazyLoad'
 import { compareVersions, injectCSS, isHomePage, isInIframe, isNotificationPage, isVideoOrBangumiPage } from '~/utils/main'
 import { SVG_ICONS } from '~/utils/svgIcons'
 
 import { version } from '../../package.json'
 import App from './views/App.vue'
+import { watchPageFont } from './watchPageFont'
 
 const isFirefox: boolean = /Firefox/i.test(navigator.userAgent)
 
@@ -72,7 +74,7 @@ function isSupportedPages(): boolean {
     // 404 page
     || /^https?:\/\/(?:www\.)?bilibili\.com\/404.*$/.test(currentUrl)
     // creative center page 創作中心頁
-    || /^https?:\/\/member\.bilibili\.com\/platform.*$/.test(currentUrl)
+    || isCreativeCenterPage(currentUrl)
     // account settings page 帳號設定頁
     || /^https?:\/\/account\.bilibili\.com\/.*$/.test(currentUrl)
     // login page
@@ -117,12 +119,31 @@ export function isSupportedIframePages(): boolean {
   }
 }
 
+const usesAccountDestinationStyles = isAccountDestinationPage(currentUrl) || isPassportSecurityPage(currentUrl)
+
 // Set the original Bilibili top bar to `display: none` to prevent it from showing before the load
 // see: https://github.com/BewlyBewly/BewlyBewly/issues/967
-const removeOriginalTopBar = injectCSS(`.bili-header, #biliMainHeader { visibility: hidden !important; }`)
+const removeOriginalTopBar = usesAccountDestinationStyles
+  ? null
+  : injectCSS(`.bili-header, #biliMainHeader { visibility: hidden !important; }`)
 
 async function initializePage() {
   await settingsReady
+
+  // Linked services keep their own navigation and use only Bewly's appearance settings.
+  if (usesAccountDestinationStyles) {
+    if (!isInIframe()) {
+      const preferredDark = usePreferredDark()
+      watchPageFont()
+      watchEffect(() => {
+        const { adaptToOtherPageStyles, theme } = settings.value
+        const dark = theme === 'auto' ? preferredDark.value : theme === 'dark'
+        document.documentElement.classList.toggle('bewly-design', adaptToOtherPageStyles)
+        document.documentElement.classList.toggle('dark', adaptToOtherPageStyles && dark)
+      })
+    }
+    return
+  }
 
   const { adaptToOtherPageStyles } = settings.value
   if (isSupportedPages() || isSupportedIframePages()) {

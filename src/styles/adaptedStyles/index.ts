@@ -3,7 +3,7 @@ import './shadowDom'
 import './thirdParties'
 
 import { settings } from '~/logic/storage'
-import { isFeedChannelPage, isMusicPage, isPopularPage } from '~/utils/bilibiliPages'
+import { isAccountDestinationPage, isCreativeCenterPage, isFeedChannelPage, isMusicPage, isPassportSecurityPage, isPopularPage } from '~/utils/bilibiliPages'
 import { isHomePage, isInIframe } from '~/utils/main'
 
 async function setupStyles() {
@@ -143,17 +143,23 @@ async function setupStyles() {
   }
 
   // creative center page 创作中心页
-  else if (/^https?:\/\/member\.bilibili\.com\/platform.*$/.test(currentUrl)) {
+  else if (isCreativeCenterPage(currentUrl)) {
     await import('./forceDark.scss')
     document.documentElement.classList.add('forceDark')
     await import('./pages/creativeCenterPage.scss')
     document.documentElement.classList.add('creativeCenterPage')
   }
 
-  // account settings page 帳戶設定頁，除了大會員頁
-  else if (/^https?:\/\/account\.bilibili\.com\/(?!big).*$/.test(currentUrl)) {
+  // account settings and the legacy security entry 帳戶設定及舊版帳號安全入口
+  else if (/^https?:\/\/account\.bilibili\.com\/(?!big).*$/.test(currentUrl) || isPassportSecurityPage(currentUrl)) {
     await import('./pages/accountSettingsPage.scss')
     document.documentElement.classList.add('accountSettingsPage')
+  }
+
+  // services linked from the account center 個人中心的站內跳轉頁
+  else if (isAccountDestinationPage(currentUrl)) {
+    await import('./pages/accountDestinationPage.scss')
+    document.documentElement.classList.add('accountDestinationPage')
   }
 
   // premium page bilibili 大會員頁

@@ -1,3 +1,5 @@
+$themed-panels: ".secuity-right-home, .user-setting-warp, .record-content, .coin-content, .tabs-nav, .face-tool, .upload-box, .black-list-warp, .notice, .no-level, .invitation-img, .sr-t";
+
 .bewly-design.accountSettingsPage {
   &.modify-fonts {
     .security-top-header-content .security-top-right .right-title-txt,
@@ -6,7 +8,8 @@
     .security-top-header-content .security-top-right .right-login-location,
     .home-card-wp .home-card-content-title,
     .home-card-wp .home-card-content-info,
-    .indentify-page select {
+    .indentify-page select,
+    .upload-box .modal-btn {
       font-family: var(--bew-fonts);
     }
   }
@@ -140,8 +143,8 @@
       }
     }
 
-    // The overview and profile form use theme colors directly; keep the filter for other panels.
-    .security_content:not(:has(.secuity-right-home, .user-setting-warp)) {
+    // Keep the legacy filter for account panels without explicit theme rules.
+    .security_content:not(:has(#{$themed-panels})) {
       filter: invert(0.98) hue-rotate(180deg) brightness(1.1);
       color: var(--bew-text-auto);
 
@@ -151,19 +154,29 @@
         color-scheme: light;
       }
 
+      .xts,
+      .table-normal *,
+      .record-login-descript,
+      .black-btn:not(:hover) {
+        color: var(--bew-text-auto);
+      }
+
+      .mp-img {
+        background-color: var(--bew-text-auto);
+      }
+
       img,
       video,
       iframe,
       [style*="background-image: url"],
       [style*="background: url"],
       .invitation-img,
-      .no-level-img,
-      .points-header-warp {
+      .no-level-img {
         filter: invert(0.98) hue-rotate(180deg) brightness(1.1);
       }
     }
 
-    .security_content:has(.secuity-right-home, .user-setting-warp) {
+    .security_content:has(#{$themed-panels}) {
       background-color: var(--bew-content-solid);
       border-color: var(--bew-border-color);
       color: var(--bew-text-1);
@@ -172,12 +185,36 @@
         background-color: var(--bew-elevated-solid);
       }
 
+      > .container:has(.upload-box) {
+        background-color: var(--bew-elevated-solid);
+
+        .head-wrap,
+        .nft-wrapper_text {
+          color: var(--bew-text-1);
+        }
+
+        .pre-info,
+        .descript,
+        .modal-btn.disabled {
+          color: var(--bew-text-2);
+        }
+
+        .first-change-lb,
+        .nft-wrapper,
+        .modal-btn.disabled {
+          background-color: var(--bew-fill-1);
+          border-color: var(--bew-border-color);
+        }
+      }
+
       .security-left,
       .security-right,
       .security-title,
       .security-ul,
       .security-list-jump,
       .security-right-title,
+      .sr-t,
+      .f-list-hover,
       .home-to-space {
         border-color: var(--bew-border-color);
       }
@@ -189,30 +226,38 @@
       }
 
       .security-nav-name,
-      .security-list-link-jump {
+      .security-list-link-jump,
+      .child-list a,
+      .f-list-hover .first-level {
         color: var(--bew-text-1);
       }
 
       .security-list:not(.on):hover,
       .security-list-jump:hover,
+      .child-list a:not(.bg-blue):hover,
+      .f-list-hover:hover,
       .home-to-space:hover {
         background-color: var(--bew-fill-1);
       }
 
       .security-right-title-text,
+      .sr-t .acc-sec,
       .curren-b,
       .coin-link {
         color: var(--bew-theme-color);
       }
 
       .security-right-title-icon,
+      .sr-t .tit-b,
       .security-list.on,
+      .child-list .bg-blue,
       .el-button--primary,
       .el-radio-button.is-active .el-radio-button__inner {
         background-color: var(--bew-theme-color);
       }
 
-      .security-list.on .security-nav-name {
+      .security-list.on .security-nav-name,
+      .child-list .bg-blue {
         color: var(--bew-text-auto);
       }
 
@@ -235,6 +280,170 @@
 
       .el-input.is-disabled .el-input__inner {
         background-color: var(--bew-fill-1);
+      }
+    }
+
+    .security_content:has(#{$themed-panels}) > .security-right {
+      .record-nav,
+      .coin-nav,
+      .tabs-nav,
+      .face-nav,
+      .record-content .main-content-title,
+      .record-exp-title,
+      .record-item,
+      .table-wrapper,
+      .integrity-table-wrapper,
+      .record-exp-table-wrapper,
+      .table-normal :is(tr, th, td),
+      .notice-item {
+        border-color: var(--bew-border-color);
+      }
+
+      .record-nav-item,
+      .coin-nav-item,
+      .tabs-nav-item,
+      .face-nav a,
+      .record-content .t,
+      .record-content .my-moral,
+      .coin-rest-p,
+      .coin-index-right-title,
+      .points-exchange-title,
+      .points-header-box > span,
+      .points-info > p,
+      .points-pendant-title > p,
+      .points-how-title,
+      .points-faq-info-list,
+      .pendant-name,
+      .notice-item_left .title,
+      .no-level-text {
+        color: var(--bew-text-1);
+      }
+
+      .record-nav-item.on,
+      .coin-nav-item.on,
+      .tabs-nav-item.active,
+      .face-nav > .active {
+        border-color: var(--bew-theme-color);
+      }
+
+      .record-nav-item.on,
+      .coin-nav-item.on,
+      .tabs-nav-item.active,
+      .face-nav a.on,
+      .record-group a,
+      .record-exp-title .s,
+      .record-content .m-help,
+      .coin-num,
+      .coin-index-right-title .out-link,
+      .points-num,
+      .points-faq-info .go-movie,
+      .bottom-help .array-bottom {
+        color: var(--bew-theme-color);
+      }
+
+      .record-group,
+      .record-login-descript,
+      .record-content .i,
+      .record-content .m-tips,
+      .coin-rest-info,
+      .coin-text-p,
+      .points-text,
+      .points-how-warp .xts,
+      .vip-description,
+      .secuirty-rught-title-sub,
+      .black-list-warp .no-data-txt,
+      .notice-item_left .detail,
+      .notice-item_switch .switch-text {
+        color: var(--bew-text-2);
+      }
+
+      .coin-inner {
+        background-color: transparent;
+      }
+
+      .table-normal thead td,
+      .get-coin-more,
+      .points-faq-info .go-movie,
+      .tool-uninstall-pendant {
+        background-color: var(--bew-content-solid);
+        border-color: var(--bew-border-color);
+      }
+
+      .table-normal tbody tr:nth-child(odd) {
+        background-color: var(--bew-fill-1);
+      }
+
+      .table-normal td,
+      .get-coin-more {
+        color: var(--bew-text-1);
+      }
+
+      .notice-item_switch .el-switch.is-checked .el-switch__core,
+      .points-btn,
+      .tool-change-face {
+        background-color: var(--bew-theme-color);
+        border-color: var(--bew-theme-color);
+      }
+
+      .points-btn,
+      a:has(> .tool-change-face) {
+        color: var(--bew-text-auto);
+      }
+
+      .el-pagination {
+        color: var(--bew-text-1);
+
+        :is(.btn-prev, .btn-next),
+        .el-pager li {
+          background-color: var(--bew-content-solid);
+          color: var(--bew-text-1);
+
+          &:not(:disabled):hover {
+            color: var(--bew-theme-color);
+          }
+
+          &:disabled {
+            color: var(--bew-text-3);
+          }
+        }
+
+        .el-pager li.active {
+          color: var(--bew-theme-color);
+        }
+
+        .el-pagination__jump,
+        .el-pagination__sizes,
+        .el-pagination__total {
+          color: var(--bew-text-2);
+        }
+      }
+
+      .sr-b {
+        .u-name,
+        .mp-title,
+        .mp-descr,
+        .tab-btn-link,
+        .mp-block .right .title {
+          color: var(--bew-text-1);
+        }
+
+        .tabs-mk2,
+        .face-g-tab,
+        .face-g-block-title,
+        .mp-block,
+        .mp-img {
+          border-color: var(--bew-border-color);
+        }
+
+        .face-g-tab .current,
+        .mp-mine-takedown {
+          background-color: var(--bew-theme-color);
+        }
+
+        .face-g-tab .current a,
+        .mp-mine-takedown {
+          color: var(--bew-text-auto);
+        }
       }
     }
 
@@ -312,17 +521,6 @@
           background-color: var(--bew-theme-color-80);
         }
       }
-    }
-
-    .mp-img {
-      background-color: black;
-    }
-
-    .xts,
-    .table-normal *,
-    .record-login-descript,
-    .black-btn:not(:hover) {
-      color: black;
     }
 
     .official-title,
