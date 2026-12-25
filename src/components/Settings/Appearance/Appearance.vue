@@ -132,7 +132,14 @@ function changeWallpaper(url: string) {
           </span>
         </template>
         <template v-if="settings.customizeCSS" #bottom>
-          <CodeEditor v-model="settings.customizeCSSContent" language="css" @keydown.stop.passive="() => {}" />
+          <p mb-2 text="$bew-text-2 sm">
+            {{ $t('settings.customize_css_keyboard_help') }}
+          </p>
+          <CodeEditor
+            v-model="settings.customizeCSSContent"
+            :aria-label="$t('settings.customize_css')"
+            @keydown.stop
+          />
         </template>
       </SettingsItem>
     </SettingsItemGroup>

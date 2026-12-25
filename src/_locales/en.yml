@@ -222,6 +222,7 @@ settings:
   customize_css_desc: |-
     If you are unfamiliar with CSS, please DO NOT modify CSS. Doing so may cause unexpected display issues.
     If you encounter any problems after modifying CSS, please reinstall BewlyBewly.
+  customize_css_keyboard_help: Tab indents and Shift+Tab outdents. Press Esc, then Tab to move out of the editor.
 
   # Search page
   logo_color: Logo color
@@ -268,6 +269,7 @@ settings:
   filter_by_user: Filter by user
   filter_by_user_desc: |-
     Filtered out the videos that are uploaded by the username (full name, case-insensitive) or MID you set.
+    Use <code>mid:123456</code> to match only the numeric account ID.
     Alternatively, use regex, such as <code>/abc&#124;\d+/</code>, wrapped in <code>/</code>.
     <br/>
     In the table below, you can press the <kbd>Enter</kbd> key to add a new filter or confirm a modification.
@@ -430,6 +432,8 @@ dock:
 video_card:
   operation:
     not_interested: Not Interested
+    filter_this_author: Hide this creator from recommendations
+    author_filter_added: Added to local recommendation filters. Remove it in Home settings.
     open_in_new_tab: Open in New Tab
     open_in_background: Open In Background
     open_in_new_window: Open in New Window

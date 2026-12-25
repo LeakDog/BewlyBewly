@@ -220,6 +220,7 @@ settings:
   customize_css_desc: |-
     如果你不熟悉 CSS，請不要修改 CSS。否則可能會導致意外的顯示問題。
     如果你在修改 CSS 後遇到任何問題，請重新安裝 BewlyBewly。
+  customize_css_keyboard_help: Tab 縮排，Shift+Tab 取消縮排。先按 Esc 再按 Tab 可離開編輯框。
 
   # Search page
   logo_color: Logo 顏色
@@ -265,6 +266,7 @@ settings:
   filter_by_user: 按使用者篩選
   filter_by_user_desc: |-
     篩選掉包含您設定的使用者名稱（全名，不區分大小寫）或 MID 所上傳的影片，或使用正規表示式，如 <code>/abc&#124;\d+/</code>，用 <code>/</code> 包裏。
+    輸入 <code>mid:123456</code> 時，只會比對帳號 ID。
     <br/>
     在下面的表格中，您可以按 <kbd>Enter</kbd> 鍵建立新的篩選條件或確認變更。
     按 <kbd>Esc</kbd> 鍵取消變更。
@@ -426,6 +428,8 @@ dock:
 video_card:
   operation:
     not_interested: 不感興趣
+    filter_this_author: 在推薦中隱藏此創作者
+    author_filter_added: 已加入本機推薦篩選，可在首頁設定中移除。
     open_in_new_tab: 新標籤頁開啓
     open_in_background: 後台開啓
     open_in_new_window: 新視窗開啓

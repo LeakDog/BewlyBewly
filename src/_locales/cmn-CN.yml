@@ -220,6 +220,7 @@ settings:
   customize_css_desc: |-
     如果你不熟悉 CSS，请不要修改 CSS。否则可能会导致意外的显示问题。
     如果在你修改 CSS 后遇到任何问题，请重新安装 BewlyBewly。
+  customize_css_keyboard_help: Tab 缩进，Shift+Tab 取消缩进。先按 Esc 再按 Tab 可移出编辑框。
 
   # Search page
   logo_color: Logo 颜色
@@ -263,7 +264,7 @@ settings:
     双击列以编辑当前列。
   filter_by_user: 按用户筛选
   filter_by_user_desc: >
-    筛选掉包含您设置的用户名（全名，不区分大小写）或 MID 上传的视频，也可以使用正则表达式，如 <code>/abc&#124;\d+/</code>，用 <code>/</code> 包裹。
+    筛选掉包含您设置的用户名（全名，不区分大小写）或 MID 上传的视频。用 <code>mid:123456</code> 可只匹配账号 ID，也可以使用正则表达式，如 <code>/abc&#124;\d+/</code>，用 <code>/</code> 包裹。
     <br/>
     在下表中，您可以按 <kbd>Enter</kbd> 键添加新的筛选条件或确认修改。
     按 <kbd>Esc</kbd> 键取消修改。
@@ -425,6 +426,8 @@ dock:
 video_card:
   operation:
     not_interested: 不感兴趣
+    filter_this_author: 在推荐中屏蔽此 UP 主
+    author_filter_added: 已加入本地推荐过滤，可在首页设置中移除。
     open_in_new_tab: 新标签页打开
     open_in_background: 后台打开
     open_in_new_window: 新窗口打开

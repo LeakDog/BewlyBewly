@@ -10,6 +10,7 @@ export enum FilterType {
   duration,
   title,
   user,
+  userMid,
 }
 
 type FuncMap = { [key in FilterType]: {
@@ -87,16 +88,20 @@ export function useFilter(isFollowedKeyPath: string[], filterOpt: FilterType[], 
   // #endregion
 
   // #region filter by user
-  const filterByUserStringValues: string[] = []
-  const filterByUserRegExpValues: RegExp[] = []
-
-  settings.value.filterByUser.forEach((item) => {
-    if (item.keyword.startsWith('/') && item.keyword.endsWith('/')) {
-      filterByUserRegExpValues.push(new RegExp(item.keyword.slice(1, -1), 'i'))
+  const userFilters = computed(() => {
+    const keywords: string[] = []
+    const patterns: RegExp[] = []
+    const mids = new Set<string>()
+    for (const { keyword } of settings.value.filterByUser) {
+      const mid = /^mid:([1-9]\d*)$/i.exec(keyword)?.[1]
+      if (mid)
+        mids.add(mid)
+      else if (keyword.startsWith('/') && keyword.endsWith('/'))
+        patterns.push(new RegExp(keyword.slice(1, -1), 'i'))
+      else
+        keywords.push(keyword.toUpperCase())
     }
-    else {
-      filterByUserStringValues.push(`${item.keyword}`.toUpperCase())
-    }
+    return { keywords, patterns, mids }
   })
 
   /**
@@ -105,11 +110,14 @@ export function useFilter(isFollowedKeyPath: string[], filterOpt: FilterType[], 
    * @param keyPath - The key path to access the value in the item.
    * @returns `true` if the item does not meet the filter criteria, `false` otherwise.
    */
-  function compareUser(item: any, keyPath: string[], _filterValue: string) {
-    const value = get(item, keyPath)
+  function compareUser(item: any, keyPath: string[]) {
+    const value = String(get(item, keyPath))
+    const { keywords, patterns } = userFilters.value
+    return !(keywords.includes(value.toUpperCase()) || patterns.some(regex => regex.test(value)))
+  }
 
-    return !(filterByUserStringValues.includes(`${value}`.toUpperCase())
-      || filterByUserRegExpValues.some(regex => regex.test(value)))
+  function compareUserMid(item: any, keyPath: string[]) {
+    return !userFilters.value.mids.has(String(get(item, keyPath))) && compareUser(item, keyPath)
   }
   // #endregion
 
@@ -141,6 +149,11 @@ export function useFilter(isFollowedKeyPath: string[], filterOpt: FilterType[], 
     },
     [FilterType.user]: {
       func: compareUser,
+      enabledKey: 'enableFilterByUser',
+      valueKey: '',
+    },
+    [FilterType.userMid]: {
+      func: compareUserMid,
       enabledKey: 'enableFilterByUser',
       valueKey: '',
     },

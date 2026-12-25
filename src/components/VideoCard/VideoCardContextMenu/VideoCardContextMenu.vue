@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import type { CSSProperties } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useToast } from 'vue-toastification'
 
 import { useBewlyApp } from '~/composables/useAppProvider'
+import { settings } from '~/logic'
 import { Type as ThreePointV2Type } from '~/models/video/appForYou'
 import { openLinkToNewTab } from '~/utils/main'
 import { openLinkInBackground } from '~/utils/tabs'
@@ -30,10 +32,19 @@ const videoOptions = reactive<{ id: number, name: string }[]>([
 ])
 
 const { t } = useI18n()
+const toast = useToast()
 const showContextMenu = ref<boolean>(false)
 const showDislikeDialog = ref<boolean>(false)
 const showPipWindow = ref<boolean>(false)
 const { openIframeDrawer } = useBewlyApp()
+const filterAuthor = computed(() => {
+  if (!['rcmd', 'appRcmd'].includes(getVideoType()) || props.video.type === 'bangumi')
+    return
+  const author = props.video.author
+  if (!author || Array.isArray(author) || !author.mid || !/^[1-9]\d*$/.test(String(author.mid)))
+    return
+  return author
+})
 
 enum VideoOption {
   OpenInNewTab,
@@ -49,6 +60,7 @@ enum VideoOption {
   CopyBVNumber,
   CopyAVNumber,
   ToggleWatchLater,
+  AddAuthorFilter,
 }
 
 const commonOptions = computed((): { command: VideoOption, name: string, icon: string, color?: string }[][] => {
@@ -76,6 +88,13 @@ const commonOptions = computed((): { command: VideoOption, name: string, icon: s
       command: VideoOption.ToggleWatchLater,
       name: t(props.watchLaterAdded ? 'common.remove_from_watch_later' : 'common.save_to_watch_later'),
       icon: 'i-mingcute:carplay-line',
+    })
+  }
+  if (filterAuthor.value && !(filterAuthor.value.followed && settings.value.disableFilterForFollowedUser)) {
+    result[2].unshift({
+      command: VideoOption.AddAuthorFilter,
+      name: t('video_card.operation.filter_this_author'),
+      icon: 'i-mingcute:filter-line',
     })
   }
   if (getVideoType() === 'bangumi' || getVideoType() === 'live') {
@@ -149,6 +168,24 @@ function handleCommonCommand(command: VideoOption) {
       emit('toggleWatchLater')
       handleClose()
       break
+    case VideoOption.AddAuthorFilter: {
+      const author = filterAuthor.value
+      if (!author)
+        break
+      const mid = String(author.mid)
+      const keyword = `mid:${mid}`
+      const filters = settings.value.filterByUser
+      if (filters.some(item => [mid, keyword].includes(item.keyword.trim().toLowerCase()))) {
+        toast.warning(t('settings.filter_item_already_exist'))
+      }
+      else {
+        filters.unshift({ keyword, remark: author.name ?? '' })
+        toast.success(t('video_card.operation.author_filter_added'))
+      }
+      settings.value.enableFilterByUser = true
+      handleClose()
+      break
+    }
   }
 }
 

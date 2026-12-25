@@ -25,12 +25,12 @@ const emit = defineEmits<{
 
 const filterFunc = useFilter(
   ['is_followed'],
-  [FilterType.duration, FilterType.viewCount, FilterType.title, FilterType.user, FilterType.user],
+  [FilterType.duration, FilterType.viewCount, FilterType.title, FilterType.user, FilterType.userMid],
   [['duration'], ['stat', 'view'], ['title'], ['owner', 'name'], ['owner', 'mid']],
 )
 const appFilterFunc = useFilter(
   ['bottom_rcmd_reason'],
-  [FilterType.filterOutVerticalVideos, FilterType.duration, FilterType.viewCountStr, FilterType.title, FilterType.user, FilterType.user],
+  [FilterType.filterOutVerticalVideos, FilterType.duration, FilterType.viewCountStr, FilterType.title, FilterType.user, FilterType.userMid],
   [['uri'], ['player_args', 'duration'], ['cover_left_text_1'], ['title'], ['mask', 'avatar', 'text'], ['mask', 'avatar', 'up_id']],
 )
 
@@ -55,6 +55,8 @@ const gridClass = computed((): string => {
 
 const videoList = ref<VideoElement[]>([])
 const appVideoList = ref<AppVideoElement[]>([])
+const visibleVideos = computed(() => videoList.value.filter(video => !video.item || !filterFunc.value || filterFunc.value(video.item)))
+const visibleAppVideos = computed(() => appVideoList.value.filter(video => !video.item || !appFilterFunc.value || appFilterFunc.value(video.item)))
 const isLoading = ref<boolean>(false)
 const needToLoginFirst = ref<boolean>(false)
 const containerRef = ref<HTMLElement>() as Ref<HTMLElement>
@@ -335,7 +337,7 @@ defineExpose({ initData })
     >
       <template v-if="settings.recommendationMode === 'web'">
         <VideoCard
-          v-for="video in videoList"
+          v-for="video in visibleVideos"
           :key="video.uniqueId"
           :skeleton="!video.item"
           type="rcmd"
@@ -363,7 +365,7 @@ defineExpose({ initData })
       </template>
       <template v-else>
         <VideoCard
-          v-for="video in appVideoList"
+          v-for="video in visibleAppVideos"
           :key="video.uniqueId"
           ref="videoCardRef"
           :skeleton="!video.item"
