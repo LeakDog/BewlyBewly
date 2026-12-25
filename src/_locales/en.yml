@@ -1,3 +1,12 @@
+options:
+  title: BewlyBewly Options
+  recovery: Recover settings
+  description: If custom CSS makes the Bilibili page or BewlyBewly settings unusable, disable it here. Your CSS and other settings will be kept.
+  disable_css: Disable custom CSS
+  css_disabled: Custom CSS is disabled. Reload any open Bilibili tabs to restore their appearance.
+  css_already_disabled: Custom CSS is already disabled. Reload any open Bilibili tabs if needed.
+  storage_error: Could not read or update your settings. Reload this page and try again.
+
 common:
   view_all: View ALL
   play_all: Play ALL
@@ -263,6 +272,8 @@ settings:
     Double-click the column to edit the current column.
   filter_by_user_table:
     username_or_mid: Username / MID
+    mid_help: What is MID?
+    mid_explanation: MID is the account's numeric ID (also called UID). For example, if the creator's profile is {url}, enter {mid}.
 
   following_tab_show_livestreaming_videos: Show Live-streaming videos in the "Following" tab
 
@@ -324,6 +335,8 @@ topbar:
   creative_center: Creative Center
   upload: Upload
   logo_dropdown:
+    weekly: Weekly Picks
+    must_watch: Bilibili Must-Watch
     anime: Anime
     movies: Movies
     chinese_anime: Chinese Anime

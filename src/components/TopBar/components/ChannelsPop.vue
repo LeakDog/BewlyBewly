@@ -35,6 +35,8 @@ const genres = computed(() => [
 ])
 
 const otherLinks = computed(() => [
+  { name: t('topbar.logo_dropdown.weekly'), icon: 'i-mingcute:calendar-2-line', color: '#DC9073', href: 'https://www.bilibili.com/v/popular/weekly' },
+  { name: t('topbar.logo_dropdown.must_watch'), icon: 'i-mingcute:fire-fill', color: '#DC756D', href: 'https://www.bilibili.com/v/popular/history' },
   { name: t('topbar.logo_dropdown.articles'), icon: '#channel-read', href: 'https://www.bilibili.com/read/home' },
   { name: t('topbar.logo_dropdown.live'), icon: '#channel-live', href: 'https://live.bilibili.com' },
   { name: t('topbar.logo_dropdown.activities'), icon: '#channel-activity', href: 'https://www.bilibili.com/blackboard/activity-list.html' },
@@ -88,13 +90,9 @@ const otherLinks = computed(() => [
           </ALink>
         </li>
       </ul>
-      <ul
-        v-for="(item, index) in [0]"
-        :key="index"
-        class="link-list"
-      >
+      <ul class="link-list">
         <li
-          v-for="otherLink in otherLinks.slice(item, item + 10)"
+          v-for="otherLink in otherLinks"
           :key="otherLink.name"
           class="link-item group"
         >

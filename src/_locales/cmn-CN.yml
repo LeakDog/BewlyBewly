@@ -1,3 +1,12 @@
+options:
+  title: BewlyBewly 选项
+  recovery: 恢复设置
+  description: 如果自定义 CSS 让 B 站页面或 BewlyBewly 设置无法使用，可以在这里停用。CSS 内容和其他设置会保留。
+  disable_css: 停用自定义 CSS
+  css_disabled: 已停用自定义 CSS。请刷新已打开的 B 站标签页以恢复显示。
+  css_already_disabled: 自定义 CSS 已经停用。如有需要，请刷新已打开的 B 站标签页。
+  storage_error: 无法读取或更新设置。请刷新此页后重试。
+
 common:
   view_all: 查看更多
   play_all: 播放全部
@@ -258,6 +267,8 @@ settings:
     双击列以编辑当前列。
   filter_by_user_table:
     username_or_mid: 用户名 / MID
+    mid_help: 什么是 MID？
+    mid_explanation: MID 是账号的数字 ID（也叫 UID）。例如，UP 主的空间地址是 {url}，就填 {mid}。
 
   following_tab_show_livestreaming_videos: 在 “正在关注” 中显示直播视频
 
@@ -319,6 +330,8 @@ topbar:
   creative_center: 创作中心
   upload: 投稿
   logo_dropdown:
+    weekly: 每周必看
+    must_watch: 入站必刷
     anime: 番剧
     movies: 电影
     chinese_anime: 中国动画

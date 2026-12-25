@@ -18,6 +18,7 @@ const toast = useToast()
 
 const showSearchPageModeSharedSettings = ref<boolean>(false)
 const showQRCodeDialog = ref<boolean>(false)
+const showMidHelp = ref(false)
 const loginQRCodeUrl = ref<string>()
 const pollLoginQRCodeInterval = ref<any>(null)
 const authCode = ref<string>('')
@@ -345,6 +346,9 @@ function handleToggleHomeTab(tab: any) {
           <template v-if="settings.enableFilterByUser" #bottom>
             <div text="$bew-text-2 sm" mb-2 v-html="$t('settings.filter_by_user_desc')" />
             <div flex="~ gap-2" mb-2>
+              <Button type="secondary" size="small" @click="showMidHelp = true">
+                {{ $t('settings.filter_by_user_table.mid_help') }}
+              </Button>
               <Button type="secondary" size="small" @click="handleImportFilterByUser">
                 <template #left>
                   <div i-uil:import />
@@ -361,6 +365,23 @@ function handleToggleHomeTab(tab: any) {
             </div>
 
             <FilterByUserTable />
+            <Dialog
+              v-if="showMidHelp"
+              width="90%" max-width="440px"
+              :title="$t('settings.filter_by_user_table.mid_help')"
+              :show-footer="false"
+              append-to-bewly-body
+              @close="showMidHelp = false"
+            >
+              <i18n-t keypath="settings.filter_by_user_table.mid_explanation" tag="p" p="x-6 b-6">
+                <template #url>
+                  <code>space.bilibili.com/123456</code>
+                </template>
+                <template #mid>
+                  <code>123456</code>
+                </template>
+              </i18n-t>
+            </Dialog>
           </template>
         </SettingsItem>
       </div>
