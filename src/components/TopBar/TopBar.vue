@@ -5,7 +5,7 @@ import type { Ref, UnwrapNestedRefs } from 'vue'
 import { useBewlyApp } from '~/composables/useAppProvider'
 import { useDark } from '~/composables/useDark'
 import { useDelayedHover } from '~/composables/useDelayedHover'
-import { OVERLAY_SCROLL_BAR_SCROLL, TOP_BAR_VISIBILITY_CHANGE } from '~/constants/globalEvents'
+import { TOP_BAR_VISIBILITY_CHANGE } from '~/constants/globalEvents'
 import { AppPage } from '~/enums/appEnums'
 import { settings } from '~/logic'
 import api from '~/utils/api'
@@ -37,7 +37,7 @@ import type { UnReadDm, UnReadMessage, UserInfo } from './types'
 //   return topBarStore.topBarItems
 // })
 
-const { activatedPage, scrollbarRef, reachTop } = useBewlyApp()
+const { activatedPage, reachTop } = useBewlyApp()
 const { isDark } = useDark()
 
 const mid = getUserID() || ''
@@ -324,21 +324,12 @@ onMounted(() => {
   initData()
   nextTick(() => {
     toggleTopBarVisible(true)
-    emitter.off(OVERLAY_SCROLL_BAR_SCROLL)
-    if (isHomePage() && !settings.value.useOriginalBilibiliHomepage) {
-      emitter.on(OVERLAY_SCROLL_BAR_SCROLL, () => {
-        handleScroll()
-      })
-    }
-    else {
-      window.addEventListener('scroll', handleScroll)
-    }
   })
+  window.addEventListener('scroll', handleScroll, { passive: true })
 })
 
 onUnmounted(() => {
   window.removeEventListener('scroll', handleScroll)
-  emitter.off(OVERLAY_SCROLL_BAR_SCROLL)
 })
 
 async function initData() {
@@ -352,13 +343,7 @@ async function initData() {
 }
 
 function handleScroll() {
-  if (isHomePage() && !settings.value.useOriginalBilibiliHomepage) {
-    const osInstance = scrollbarRef.value?.osInstance()
-    scrollTop.value = osInstance.elements().viewport.scrollTop as number
-  }
-  else {
-    scrollTop.value = document.documentElement.scrollTop
-  }
+  scrollTop.value = window.scrollY
 
   if (scrollTop.value === 0)
     toggleTopBarVisible(true)

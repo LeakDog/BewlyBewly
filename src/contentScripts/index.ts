@@ -181,10 +181,15 @@ async function onDOMLoaded() {
     if (originalTopBar) {
       // always show the background on the original bilibili top bar
       originalTopBar.querySelector('.bili-header__bar')?.classList.add('slide-down')
+      // Keep the original top bar in place while the replacement homepage scrolls.
+      Object.assign(originalTopBar.style, { position: 'fixed', top: '0', left: '0', width: '100%' })
     }
 
-    // Remove the original Bilibili homepage if in Bilibili homepage & useOriginalBilibiliHomepage is enabled
-    document.body.innerHTML = ''
+    // Keep the gesture overlay attached when replacing the original homepage.
+    for (const child of Array.from(document.body.childNodes)) {
+      if (child !== originalTopBar && !(child instanceof HTMLElement && child.id === 'crx-mouse-redesign-content-root'))
+        child.remove()
+    }
 
     // Remove the Bilibili Evolved homepage & Bilibili-Gate homepage
     injectCSS(`
@@ -195,7 +200,7 @@ async function onDOMLoaded() {
 
     if (originalTopBarInnerUselessContents)
       originalTopBarInnerUselessContents.forEach(item => (item as HTMLElement).style.display = 'none')
-    if (originalTopBar)
+    if (originalTopBar && !originalTopBar.isConnected)
       document.body.appendChild(originalTopBar)
   }
 

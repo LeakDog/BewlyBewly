@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-const { get, set, isInIframe, useDark } = vi.hoisted(() => ({
+const { get, set, isHomePage, isInIframe, useDark } = vi.hoisted(() => ({
   get: vi.fn<[string], Promise<Record<string, string>>>(),
   set: vi.fn<[Record<string, string>], Promise<void>>(),
+  isHomePage: vi.fn<[], boolean>(),
   isInIframe: vi.fn<[], boolean>(),
   useDark: vi.fn(),
 }))
@@ -22,7 +23,7 @@ vi.mock('~/utils/main', () => ({
     document.documentElement.append(style)
     return style
   },
-  isHomePage: () => false,
+  isHomePage,
   isInIframe,
   isNotificationPage: () => false,
   isVideoOrBangumiPage: () => false,
@@ -33,6 +34,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   get.mockResolvedValue({})
   set.mockResolvedValue(undefined)
+  isHomePage.mockReturnValue(false)
   isInIframe.mockReturnValue(false)
   vi.spyOn(document, 'URL', 'get').mockReturnValue('https://t.bilibili.com/')
 })
@@ -79,6 +81,28 @@ it('applies default styles on a fresh install without waiting for defaults to be
   expect(document.documentElement.classList.contains('bewly-design')).toBe(true)
   expect(useDark).toHaveBeenCalledOnce()
   expect(set).toHaveBeenCalledWith({ settings: expect.any(String) })
+})
+
+it('replaces the homepage without detaching the crxMouse overlay', async () => {
+  isHomePage.mockReturnValue(true)
+  const overlay = document.createElement('div')
+  overlay.id = 'crx-mouse-redesign-content-root'
+  const originalHome = document.createElement('main')
+  document.body.append(overlay, originalHome)
+  const removed: Node[] = []
+  const observer = new MutationObserver((records) => {
+    for (const record of records)
+      removed.push(...Array.from(record.removedNodes))
+  })
+  observer.observe(document.body, { childList: true })
+
+  await import('~/contentScripts/index')
+
+  await vi.waitFor(() => expect(document.getElementById('bewly')).not.toBeNull())
+  expect(originalHome.isConnected).toBe(false)
+  expect(document.getElementById(overlay.id)).toBe(overlay)
+  expect(removed).not.toContain(overlay)
+  observer.disconnect()
 })
 
 it('applies default styles when an older settings record does not contain the option', async () => {
