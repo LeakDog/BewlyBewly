@@ -39,6 +39,7 @@
       }
 
       .security-left,
+      .security-right,
       .security-title,
       .security-ul,
       .security-list-jump,
@@ -53,7 +54,13 @@
         color: var(--bew-text-2);
       }
 
+      .security-nav-name,
+      .security-list-link-jump {
+        color: var(--bew-text-1);
+      }
+
       .security-list:not(.on):hover,
+      .security-list-jump:hover,
       .home-to-space:hover {
         background-color: var(--bew-fill-1);
       }
@@ -69,6 +76,10 @@
       .el-button--primary,
       .el-radio-button.is-active .el-radio-button__inner {
         background-color: var(--bew-theme-color);
+      }
+
+      .security-list.on .security-nav-name {
+        color: var(--bew-text-auto);
       }
 
       .el-radio-button:not(.is-active) .el-radio-button__inner {
@@ -90,6 +101,82 @@
 
       .el-input.is-disabled .el-input__inner {
         background-color: var(--bew-fill-1);
+      }
+    }
+
+    .secuity-right-home {
+      .home-top-msg-name,
+      .now-num,
+      .curren-b-num,
+      .home-dialy-task-title,
+      .re-exp-info,
+      .h-reward-info,
+      .h-list-name,
+      .h-safe-title {
+        color: var(--bew-text-1);
+      }
+
+      .home-to-update,
+      .h-mp-space,
+      .go-secuirty,
+      .re-exp-none,
+      .h-list-desc,
+      .h-safe-desc,
+      .h-safe-nobtn {
+        color: var(--bew-text-2);
+      }
+
+      .index-info,
+      .home-daily-task-warp,
+      .h-line,
+      .home-mp,
+      .h-list-item,
+      .h-list-icon,
+      .home-to-update,
+      .h-mp-space,
+      .go-secuirty {
+        border-color: var(--bew-border-color);
+      }
+
+      .home-top-level-up,
+      .h-safe-nobtn {
+        background-color: var(--bew-fill-1);
+      }
+
+      .re-exp-getexp {
+        background-color: var(--bew-fill-2);
+        color: var(--bew-text-1);
+      }
+
+      .h-list-item:hover,
+      .home-to-update:hover,
+      .h-mp-space:hover,
+      .go-secuirty:hover {
+        background-color: var(--bew-fill-1);
+        border-color: var(--bew-border-color);
+      }
+
+      .h-list-item:hover .h-list-icon {
+        border-color: var(--bew-border-color);
+      }
+
+      .h-list-item:hover .h-list-name,
+      .h-list-name-active,
+      .home-to-update:hover,
+      .h-mp-space:hover,
+      .go-secuirty:hover,
+      .h-safe-a {
+        color: var(--bew-theme-color);
+      }
+
+      .h-none-btn,
+      .h-safe-btn {
+        background-color: var(--bew-theme-color);
+        color: var(--bew-text-auto);
+
+        &:hover {
+          background-color: var(--bew-theme-color-80);
+        }
       }
     }
 
