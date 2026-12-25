@@ -3,12 +3,13 @@ import { onKeyStroke, useEventListener } from '@vueuse/core'
 
 import { DRAWER_VIDEO_ENTER_PAGE_FULL, DRAWER_VIDEO_EXIT_PAGE_FULL } from '~/constants/globalEvents'
 import { settings } from '~/logic'
-import { isHomePage, isInIframe } from '~/utils/main'
+import { isInIframe } from '~/utils/main'
 
 // TODO: support shortcuts like `Ctrl+Alt+T` to open in new tab, `Esc` to close
 
 const props = defineProps<{
   url: string
+  historyId: string
   title?: string
 }>()
 
@@ -19,7 +20,6 @@ const emit = defineEmits<{
 const show = ref(false)
 const headerShow = ref(false)
 const iframeRef = ref<HTMLIFrameElement | null>(null)
-const currentUrl = ref<string>(props.url)
 const showIframe = ref<boolean>(false)
 const delayCloseTimer = ref<NodeJS.Timeout | null>(null)
 const removeTopBarClassInjected = ref<boolean>(false)
@@ -42,7 +42,6 @@ nextTick(() => {
 })
 
 onMounted(() => {
-  history.pushState(null, '', props.url)
   show.value = true
   headerShow.value = true
   nextTick(() => {
@@ -51,18 +50,18 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
-  releaseIframeResources()
+  if (delayCloseTimer.value)
+    clearTimeout(delayCloseTimer.value)
 })
 
-onUnmounted(() => {
-  history.replaceState(null, '', 'https://www.bilibili.com')
-})
-
-function updateCurrentUrl() {
-  if (iframeRef.value?.contentWindow) {
+async function updateCurrentUrl() {
+  // The page's history hook emits before applying the change.
+  await nextTick()
+  if (history.state?.bewlyDrawer?.id === props.historyId && iframeRef.value?.contentWindow) {
     try {
-      currentUrl.value = iframeRef.value.contentWindow.location.href.replace(/\/$/, '')
-      history.pushState(null, '', currentUrl.value.replace(/\/$/, ''))
+      const url = iframeRef.value.contentWindow.location.href.replace(/\/$/, '')
+      if (url !== location.href.replace(/\/$/, ''))
+        history.pushState(history.state, '', url)
     }
     catch (error) {
       console.error('Unable to access iframe URL:', error)
@@ -71,48 +70,28 @@ function updateCurrentUrl() {
 }
 
 async function updateIframeUrl() {
-  if (isHomePage()) {
-    await handleClose()
+  if (history.state?.bewlyDrawer?.id !== props.historyId)
     return
-  }
   await nextTick()
 
-  if (iframeRef.value?.contentWindow) {
+  if (iframeRef.value?.contentWindow && history.state?.bewlyDrawer?.id === props.historyId) {
     iframeRef.value.contentWindow.location.replace(location.href.replace(/\/$/, ''))
   }
 }
 
-async function handleClose() {
-  if (delayCloseTimer.value) {
-    clearTimeout(delayCloseTimer.value)
-  }
-  await releaseIframeResources()
+function handleClose() {
+  if (!show.value)
+    return
   show.value = false
   headerShow.value = false
+  // Let Vue remove the iframe. Navigating it to about:blank can alter the
+  // browser's joint history for the page and its frames.
   delayCloseTimer.value = setTimeout(() => {
+    const drawer = history.state?.bewlyDrawer
+    if (drawer?.id === props.historyId)
+      history.replaceState(drawer.sourceState, '', drawer.sourceUrl)
     emit('close')
   }, 300)
-}
-
-async function releaseIframeResources() {
-  // Clear iframe content
-  currentUrl.value = 'about:blank'
-  /**
-   * eg: When use 'iframeRef.value?.contentWindow?.document' of t.bilibili.com iframe on bilibili.com, there may be cross domain issues
-   * set the src to 'about:blank' to avoid this issue, it also can release the memory
-   */
-  if (iframeRef.value) {
-    iframeRef.value.src = 'about:blank'
-  }
-  await nextTick()
-  iframeRef.value?.contentWindow?.close()
-
-  // Remove iframe from the DOM
-  iframeRef.value?.parentNode?.removeChild(iframeRef.value)
-  await nextTick()
-
-  // Nullify the reference
-  iframeRef.value = null
 }
 
 function handleOpenInNewTab() {

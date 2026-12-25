@@ -50,6 +50,19 @@ const reachTop = ref<boolean>(true)
 
 const iframeDrawerURL = ref<string>('')
 const showIframeDrawer = ref<boolean>(false)
+const drawerHistoryId = Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-')
+
+useEventListener(window, 'popstate', (event) => {
+  if (event.state?.bewlyDrawer?.id !== drawerHistoryId) {
+    showIframeDrawer.value = false
+    return
+  }
+
+  if (!showIframeDrawer.value) {
+    iframeDrawerURL.value = location.href
+    showIframeDrawer.value = true
+  }
+})
 
 const iframePageRef = ref()
 useEventListener(window, 'message', ({ data }) => {
@@ -265,6 +278,11 @@ function openIframeDrawer(url: string) {
     return
   }
 
+  const drawer = history.state?.bewlyDrawer
+  if (drawer?.id === drawerHistoryId)
+    history.replaceState(history.state, '', url)
+  else
+    history.pushState({ bewlyDrawer: { id: drawerHistoryId, sourceUrl: location.href, sourceState: history.state } }, '', url)
   iframeDrawerURL.value = url
   showIframeDrawer.value = true
 }
@@ -418,6 +436,7 @@ provide<BewlyAppProvider>('BEWLY_APP', {
     <IframeDrawer
       v-if="showIframeDrawer"
       :url="iframeDrawerURL"
+      :history-id="drawerHistoryId"
       @close="showIframeDrawer = false"
     />
   </div>
