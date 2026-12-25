@@ -6,4 +6,18 @@
   .feedchannel-header {
     background-color: var(--bew-elevated-solid);
   }
+
+  &.remove-top-bar .feedchannel-header > .bili-header {
+    // Keep room for the Bewly top bar after hiding Bilibili's banner and channel links.
+    min-height: var(--bew-top-bar-height);
+
+    > .bili-header__banner,
+    > .bili-header__channel {
+      display: none;
+    }
+  }
+
+  .channel-page__body .head-cards > .channel-carousel {
+    display: none;
+  }
 }
