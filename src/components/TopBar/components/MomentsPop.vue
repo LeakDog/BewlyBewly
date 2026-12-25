@@ -6,7 +6,7 @@ import Empty from '~/components/Empty.vue'
 import Loading from '~/components/Loading.vue'
 import Tooltip from '~/components/Tooltip.vue'
 import type { TopBarLiveMomentResult } from '~/models/moment/topBarLiveMoment'
-import type { TopBarMomentResult } from '~/models/moment/topBarMoment'
+import type { Item, TopBarMomentResult } from '~/models/moment/topBarMoment'
 import api from '~/utils/api'
 import { getCSRF, scrollToTop } from '~/utils/main'
 
@@ -23,6 +23,10 @@ interface MomentCard {
   link: string
   rid?: number
 }
+
+const props = defineProps<{
+  visible: boolean
+}>()
 
 const { t } = useI18n()
 
@@ -54,15 +58,17 @@ const momentUpdateBaseline = ref<string>('')
 const momentOffset = ref<string>('')
 const newMomentsCount = ref<number>(0)
 
-watch(() => selectedMomentTab.value.type, (newVal, oldVal) => {
-  if (newVal === oldVal)
-    return
-
+watch(() => selectedMomentTab.value.type, () => {
   if (momentsWrap.value)
     scrollToTop(momentsWrap.value)
 
   initData()
 }, { immediate: true })
+
+watch(() => props.visible, (visible) => {
+  if (visible)
+    refreshMoments()
+})
 
 onMounted(() => {
   if (momentsWrap.value) {
@@ -85,10 +91,9 @@ function onClickTab(tab: MomentTab) {
     return
 
   selectedMomentTab.value = tab
-  initData()
 }
 
-async function initData() {
+function initData() {
   moments.length = 0
   momentUpdateBaseline.value = ''
   momentOffset.value = ''
@@ -106,46 +111,52 @@ function getData() {
     getTopBarLiveMoments()
 }
 
-function checkIfHasNewMomentsThenUpdateMoments() {
-  if (selectedMomentTab.value.type === 'live')
+async function refreshMoments() {
+  if (isLoading.value || selectedMomentTab.value.type === 'live')
     return
 
-  api.moment.getTopBarMoments({
-    type: selectedMomentTab.value.type,
-    update_baseline: momentUpdateBaseline.value || undefined,
-  })
-    .then((res: TopBarMomentResult) => {
-      if (res.code === 0) {
-        const { has_more, items, update_baseline, update_num } = res.data
+  if (!momentUpdateBaseline.value) {
+    initData()
+    return
+  }
 
-        if (!has_more) {
-          noMoreContent.value = true
-          return
-        }
-        if (update_num === 0)
-          return
-
-        for (let i = update_num - 1; i >= 0; i--) {
-          moments.unshift({
-            type: selectedMomentTab.value.type,
-            title: items[i].title,
-            author: items[i].author.name,
-            authorFace: items[i].author.face,
-            authorJumpUrl: items[i].author.jump_url,
-            pubTime: items[i].pub_time,
-            cover: items[i].cover,
-            link: items[i].jump_url,
-            rid: items[i].rid,
-          })
-        }
-
-        newMomentsCount.value = update_num
-        momentUpdateBaseline.value = update_baseline
-        // newMomentsCount.value = update_num
-        // setLastOffsetID('video', offset)
-      }
+  isLoading.value = true
+  try {
+    const res: TopBarMomentResult = await api.moment.getTopBarMoments({
+      type: selectedMomentTab.value.type,
+      update_baseline: momentUpdateBaseline.value,
     })
-    .finally(() => isLoading.value = false)
+    if (res.code !== 0)
+      return
+
+    const { items, update_baseline, update_num } = res.data
+    const updates = (items ?? []).slice(0, update_num).map(toMomentCard)
+    if (updates.length) {
+      moments.unshift(...updates)
+      newMomentsCount.value = updates.length
+    }
+    momentUpdateBaseline.value = update_baseline || momentUpdateBaseline.value
+  }
+  catch (error) {
+    console.error('Failed to refresh top bar moments', error)
+  }
+  finally {
+    isLoading.value = false
+  }
+}
+
+function toMomentCard(item: Item): MomentCard {
+  return {
+    type: selectedMomentTab.value.type,
+    title: item.title,
+    author: item.author.name,
+    authorFace: item.author.face,
+    authorJumpUrl: item.author.jump_url,
+    pubTime: item.pub_time,
+    cover: item.cover,
+    link: item.jump_url,
+    rid: item.rid,
+  }
 }
 
 function getTopBarMoments() {
@@ -163,14 +174,13 @@ function getTopBarMoments() {
     .then((res: TopBarMomentResult) => {
       if (res.code === 0) {
         const { has_more, items, offset, update_baseline, update_num } = res.data
+        const cards = (items ?? []).map(toMomentCard)
 
-        if (!has_more) {
-          noMoreContent.value = true
-          return
+        noMoreContent.value = !has_more
+        if (!momentOffset.value) {
+          newMomentsCount.value = Math.min(update_num, cards.length)
+          momentUpdateBaseline.value = update_baseline
         }
-
-        newMomentsCount.value = update_num
-        momentUpdateBaseline.value = update_baseline
         momentOffset.value = offset
 
         // set this lastest offset id, which will clear the new moment's marker point
@@ -178,22 +188,10 @@ function getTopBarMoments() {
 
         // setLastOffsetID('video', offset)
 
-        moments.push(
-          ...items.map(item => ({
-            type: selectedMomentTab.value.type,
-            title: item.title,
-            author: item.author.name,
-            authorFace: item.author.face,
-            authorJumpUrl: item.author.jump_url,
-            pubTime: item.pub_time,
-            cover: item.cover,
-            link: item.jump_url,
-            rid: item.rid,
-          }),
-          ),
-        )
+        moments.push(...cards)
       }
     })
+    .catch(error => console.error('Failed to load top bar moments', error))
     .finally(() => isLoading.value = false)
 }
 
@@ -268,10 +266,6 @@ function toggleWatchLater(aid: number) {
       })
   }
 }
-
-defineExpose({
-  checkIfHasNewMomentsThenUpdateMoments,
-})
 </script>
 
 <template>

@@ -62,7 +62,7 @@ export async function getManifest() {
           '*://music.bilibili.com/*',
         ],
         js: ['./dist/contentScripts/index.global.js'],
-        css: ['./dist/contentScripts/style.css'],
+        css: ['./dist/contentScripts/page.css'],
         run_at: 'document_start',
         match_about_blank: true,
         all_frames: true,

@@ -1,6 +1,6 @@
 # BewlyBewly
 
-[English](README.md) | [官话 - 简体中文](README-cmn_CN.md) | [官話 - 繁體中文](README-cmn_TW.md) | 廣東話
+[English](README.md) | [官话 - 简体中文](README-cmn_CN.md) | [官話 - 繁體中文](README-cmn_TW.md) | 廣東話（暫停維護）
 
 <p align="center" style="margin-bottom: 0px !important;">
 <img width="300" alt="BewlyBewly icon" src="https://cdn.jsdelivr.net/gh/BewlyBewly/Imgs/logos/bewlybewly-vtuber-logo.png"><br/>
@@ -13,6 +13,13 @@
 
 ## 👋 介紹
 
+> [!NOTE]
+> 原專案 [BewlyBewly/BewlyBewly](https://github.com/BewlyBewly/BewlyBewly) 已經封存。[LeakDog/BewlyBewly](https://github.com/LeakDog/BewlyBewly) 係由社群獨立接手繼續維護嘅 repo。
+>
+> - 會優先維護 Chrome，其他瀏覽器唔保證有同等支援，亦唔保證處理得一樣快。
+> - 廣東話翻譯暫停維護，現有翻譯會留低，唔承諾更新。
+> - Issue 幾時會覆，冇保證。
+
 > [!IMPORTANT]
 > BewlyBewly 主要着重頁面調整同埋改善, 而唔係完善功能同提升效率
 >
@@ -20,7 +27,7 @@
 
 > [!CAUTION]
 > [BLBewly](https://apps.apple.com/us/app/blbewly/id6742200021) 係 Safari 上嘅免費 BewlyBewly 延伸功能。我哋感謝 [𝗦𝘁𝗲𝘃𝗲 𝕏](https://x.com/st7evechou) 幫手免費將應用程式發佈到 Safari。
-> 但係，Safari 版本遇到嘅問題唔喺我哋嘅維護範圍內，我哋唔會考慮 Safari 維護。
+> 呢個社群維護項目唔包 Safari 版。
 
 > [!CAUTION]
 > 如果你單緊呢個延伸功能，你嘅瀏覽器可能會話佢可以睇到你嘅瀏覽紀錄。
@@ -36,33 +43,27 @@ BewlyBewly 係一個用於 BiliBili 嘅瀏覽器延伸功能，目的係透過�
 
 ## ⬇️ 單撈
 
-### 線上單嘢
+社群維護版仲未出第一個[版本](https://github.com/LeakDog/BewlyBewly/releases)。想試而家嘅程式碼，可以跟[建置說明](docs/CONTRIBUTING-jyut.md)自己建置。
 
-> [!TIP]
-> 即使你用嘅係 Edge browser，我哋都係建議你喺返 Chrome 線上應用程式商店單撈。事關喺審核速度上，Chrome 線上應用程式商店照計係快過 Edge 的附加元件好鬼死多。~~Edge Add-ons 收皮啦屌~~
->
-> 仲有，BewlyBewly 喺 Chrome 線上應用程式商店嘅版本執啲嚴重性嘅 bug 速度係會快趣過 Edge 附加元件好多嘅 ~~Edge Add-ons 你幾時死~~
+### 原版嘅瀏覽器商店頁面
 
-- Chrome: <https://chromewebstore.google.com/detail/bewlybewly/bbbiejemhfihiooipfcjmjmbfdmobobp>
-- Edge: <https://chromewebstore.google.com/detail/bewlybewly/bbbiejemhfihiooipfcjmjmbfdmobobp>
+下面係原專案嘅商店頁面，只供參考，喺呢度單唔到社群維護版。
+
+- Chrome（Edge 都用得）：<https://chromewebstore.google.com/detail/bewlybewly/bbbiejemhfihiooipfcjmjmbfdmobobp>
 - Firefox: <https://addons.mozilla.org/zh-TW/firefox/addon/bewlybewly/>
 
-#### Firefox 用家留意吓
+#### Firefox 用家留意吓（原版權限設定）
 
 > [!WARNING]
 > 用 Firefox 瀏覽器嗰陣，爲咗你正常使用 BewlyBewly，記得開晒下邊圖片展示嘅權限
 
 <br/> <img width="655" alt="enable all bewlybewly permissions on firefox" src="https://github.com/hakadao/BewlyBewly/assets/33394391/9566aed8-040a-4435-a2ec-c61117f8e429">
 
-### 離線單嘢
+### 離線裝上游舊版
 
-[CI](https://github.com/hakadao/BewlyBewly/actions)：自動建置最新嘅程式碼
+想裝返原專案嘅舊版，可以喺[封存咗嘅上游發佈頁面](https://github.com/BewlyBewly/BewlyBewly/releases)單 `extension.zip`。
 
-[Releases](https://github.com/hakadao/BewlyBewly/releases)：穩定版本
-
-#### Edge 同 Chrome (推介)
-
-> 確保你單咗 [extension.zip](https://github.com/hakadao/BewlyBewly/releases)。
+#### Edge 同 Chrome
 
 喺 Edge 入邊打開 `edge://extensions` 頁面抑或喺 Chrome 度打開 `chrome://extensions` 頁面，淨係要你將單咗嘅 `extension.zip` 檔案擺到 browser 度，就攪掂喇。
 
@@ -71,15 +72,15 @@ BewlyBewly 係一個用於 BiliBili 嘅瀏覽器延伸功能，目的係透過�
 
 #### Edge
 
-> 確保你單咗 [extension.zip](https://github.com/hakadao/BewlyBewly/releases) 兼且解壓縮個檔案
+> 解開單返嚟嘅 `extension.zip` 檔案。
 
 1. 喺地址欄入邊輸入 `edge://extensions/`，然之後撳 Enter
 2. 打開`開發者模式`，撳`載入解壓縮` <br/> <img width="655" alt="image" src="https://user-images.githubusercontent.com/33394391/232246901-e3544c16-bde2-480d-b770-ca5242793963.png">
 3. 將解開嘅擴充功能資料夾載入到你嘅瀏覽器度
 
 #### Chrome
->
-> 確保你單咗 [extension.zip](https://github.com/hakadao/BewlyBewly/releases) 兼且解壓縮個檔案
+
+> 解開單返嚟嘅 `extension.zip` 檔案。
 
 1. 在地址欄中輸入 `chrome://extensions/`，然後按下 Enter 鍵
 2. 打開`開發者模式`，撳`載入解壓縮` <br/> <img width="655" alt="Snipaste_2022-03-27_18-17-04" src="https://user-images.githubusercontent.com/33394391/160276882-13da0484-92c1-47dd-add8-7655c5c2bf1c.png">
@@ -89,14 +90,17 @@ BewlyBewly 係一個用於 BiliBili 嘅瀏覽器延伸功能，目的係透過�
 
 ## 🤝 貢獻同建置專案
 
-睇吓 [CONTRIBUTING.md](docs/CONTRIBUTING-jyut.md)
+想報 bug 或者提建議，可以去呢個 repo 嘅 [Issues](https://github.com/LeakDog/BewlyBewly/issues)。上游 37 個未關閉嘅 Issue 已經搬咗過嚟跟進，入面有原帖連結。
 
-### 貢獻者
+想知點樣開發同建置，可以睇吓 [CONTRIBUTING.md](docs/CONTRIBUTING-jyut.md)。
+
+### 原專案貢獻者
 
 [![Contributors](https://contrib.rocks/image?repo=hakadao/BewlyBewly)](https://github.com/BewlyBewly/BewlyBewly/graphs/contributors)
 
 ## ❤️ 鳴謝
 
+- [Hakadao](https://github.com/hakadao) - 原作者；版權 © 2021 Hakadao，採用 [MIT 授權條款](LICENSE)
 - [vitesse-webext](https://github.com/antfu/vitesse-webext) - 專案所用嘅範例
 - [UserScripts/bilibiliHome](https://github.com/indefined/UserScripts/tree/master/bilibiliHome), [bilibili-app-recommend](https://github.com/magicdawn/bilibili-app-recommend) - 參考取得 access key 之方法
 - [Bilibili-Evolved](https://github.com/the1812/Bilibili-Evolved) - 部分功能嘅實現

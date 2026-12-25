@@ -3,10 +3,14 @@ import { useI18n } from 'vue-i18n'
 import browser from 'webextension-polyfill'
 
 import { originalSettings, settings } from '~/logic'
+import { compareVersions } from '~/utils/main'
 
-import { version } from '../../../../package.json'
+import { homepage, version } from '../../../../package.json'
 
 const { t } = useI18n()
+const forkRepository = new URL(homepage).pathname.slice(1)
+const releasesUrl = `${homepage}/releases`
+const buildTime = import.meta.env.BEWLY_BUILD_TIME
 
 const importSettingsRef = ref<HTMLElement>()
 const hasNewVersion = ref<boolean>(false)
@@ -109,21 +113,16 @@ function handleResetSettings() {
 }
 
 async function checkGitHubRelease() {
-  const apiUrl = `https://api.github.com/repos/BewlyBewly/BewlyBewly/releases/latest`
+  const apiUrl = `https://api.github.com/repos/${forkRepository}/releases/latest`
 
   try {
     const response = await fetch(apiUrl)
     if (!response.ok)
-      throw new Error('Network response was not ok')
+      return
 
     const data = await response.json()
-    const latestVersion = data.tag_name
-
-    // Here you can compare `latestVersion` with your current version
-    const currentVersion = `v${version}` // Replace with your actual current version
-
-    if (latestVersion !== currentVersion)
-      hasNewVersion.value = true
+    if (typeof data.tag_name === 'string' && /^v?\d+\.\d+\.\d+$/.test(data.tag_name))
+      hasNewVersion.value = compareVersions(data.tag_name.replace(/^v/, ''), version) > 0
   }
   catch {
   }
@@ -140,7 +139,7 @@ async function checkGitHubRelease() {
 
         <a
           v-if="hasNewVersion"
-          href="https://github.com/hakadao/BewlyBewly/releases" target="_blank"
+          :href="releasesUrl" target="_blank" rel="noopener noreferrer"
           pos="absolute bottom-0 right-0" transform="translate-x-50%" un-text="xs $bew-text-1" p="y-1 x-2" bg="$bew-fill-1"
           rounded-12
         >
@@ -159,11 +158,19 @@ async function checkGitHubRelease() {
         </p>
         <p text-center>
           <a
-            href="https://github.com/hakadao/BewlyBewly/releases" target="_blank"
+            :href="releasesUrl" target="_blank" rel="noopener noreferrer"
             un-text="sm color-$bew-text-2 hover:color-$bew-text-3"
           >
-            v{{ version }} - Farewell
+            v{{ version }} · {{ $t('settings.about_fork') }}
           </a>
+        </p>
+        <p text="sm $bew-text-2">
+          {{ $t('settings.about_repository') }}:
+          <a :href="homepage" target="_blank" rel="noopener noreferrer" text="$bew-theme-color">{{ forkRepository }}</a>
+        </p>
+        <p text="sm $bew-text-2">
+          {{ $t('settings.about_build_time') }}:
+          <time :datetime="buildTime">{{ buildTime }}</time>
         </p>
       </section>
 
@@ -178,7 +185,7 @@ async function checkGitHubRelease() {
           </h3>
           <div grid="~ xl:cols-6 lg:cols-5 md:cols-4 cols-3 gap-2">
             <a
-              href="https://github.com/hakadao/BewlyBewly" target="_blank"
+              :href="homepage" target="_blank" rel="noopener noreferrer"
               class="link-card"
               bg="black dark:white !opacity-10 !hover:opacity-20"
               un-text="black dark:white"

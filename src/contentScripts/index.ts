@@ -5,7 +5,7 @@ import { createApp } from 'vue'
 
 import { useDark } from '~/composables/useDark'
 import { BEWLY_MOUNTED } from '~/constants/globalEvents'
-import { settings } from '~/logic'
+import { settings, settingsReady } from '~/logic'
 import { setupApp } from '~/logic/common-setup'
 import RESET_BEWLY_CSS from '~/styles/reset.css?raw'
 import { runWhenIdle } from '~/utils/lazyLoad'
@@ -115,56 +115,58 @@ export function isSupportedIframePages(): boolean {
   }
 }
 
-let beforeLoadedStyleEl: HTMLStyleElement | undefined
-
-if (isSupportedPages() || isSupportedIframePages()) {
-  if (settings.value.adaptToOtherPageStyles)
-    useDark()
-
-  if (settings.value.adaptToOtherPageStyles) {
-    document.documentElement.classList.add('bewly-design')
-
-    // Remove the Bilibili Evolved's dark mode style
-    runWhenIdle(async () => {
-      const darkModeStyle = document.head.querySelector('#dark-mode')
-      if (darkModeStyle)
-        document.head.removeChild(darkModeStyle)
-    })
-  }
-
-  else {
-    document.documentElement.classList.remove('bewly-design')
-  }
-}
-
-if (settings.value.adaptToOtherPageStyles && isHomePage()) {
-  beforeLoadedStyleEl = injectCSS(`
-    html.bewly-design {
-      background-color: var(--bew-bg);
-      transition: background-color 0.2s ease-in;
-    }
-
-    body {
-      display: none;
-    }
-  `)
-
-  // Add opacity transition effect for page loaded
-  injectCSS(`
-    body {
-      transition: opacity 0.5s;
-    }
-  `)
-}
-
-window.addEventListener(BEWLY_MOUNTED, () => {
-  if (beforeLoadedStyleEl)
-    document.documentElement.removeChild(beforeLoadedStyleEl)
-})
-
 // Set the original Bilibili top bar to `display: none` to prevent it from showing before the load
 // see: https://github.com/BewlyBewly/BewlyBewly/issues/967
 const removeOriginalTopBar = injectCSS(`.bili-header, #biliMainHeader { visibility: hidden !important; }`)
+
+async function initializePage() {
+  await settingsReady
+
+  const { adaptToOtherPageStyles } = settings.value
+  if (isSupportedPages() || isSupportedIframePages()) {
+    if (adaptToOtherPageStyles) {
+      useDark()
+      document.documentElement.classList.add('bewly-design')
+
+      // Remove the Bilibili Evolved's dark mode style
+      runWhenIdle(async () => {
+        const darkModeStyle = document.head.querySelector('#dark-mode')
+        if (darkModeStyle)
+          document.head.removeChild(darkModeStyle)
+      })
+    }
+    else {
+      document.documentElement.classList.remove('bewly-design')
+    }
+  }
+
+  if (adaptToOtherPageStyles && isHomePage()) {
+    const beforeLoadedStyleEl = injectCSS(`
+      html.bewly-design {
+        background-color: var(--bew-bg);
+        transition: background-color 0.2s ease-in;
+      }
+
+      body {
+        display: none;
+      }
+    `)
+
+    // Add opacity transition effect for page loaded
+    injectCSS(`
+      body {
+        transition: opacity 0.5s;
+      }
+    `)
+
+    window.addEventListener(BEWLY_MOUNTED, () => beforeLoadedStyleEl.remove(), { once: true })
+  }
+
+  if (document.readyState !== 'loading')
+    await onDOMLoaded()
+  else
+    document.addEventListener('DOMContentLoaded', onDOMLoaded, { once: true })
+}
 
 async function onDOMLoaded() {
   let originalTopBar: HTMLElement | null = null
@@ -212,10 +214,7 @@ async function onDOMLoaded() {
     document.documentElement.removeChild(removeOriginalTopBar)
 }
 
-if (document.readyState !== 'loading')
-  onDOMLoaded()
-else
-  document.addEventListener('DOMContentLoaded', () => onDOMLoaded())
+initializePage()
 
 function injectAppWhenIdle() {
   return new Promise<void>((resolve) => {

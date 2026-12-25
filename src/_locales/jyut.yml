@@ -65,6 +65,9 @@ settings:
   menu_search_page: 搵嘢頁
   menu_compatibility: 相容性
   menu_about: 關於
+  about_fork: 繼續維護版
+  about_repository: 維護倉庫
+  about_build_time: 建置時間（UTC）
 
   # Settings group
   group_common: 通用
@@ -132,7 +135,7 @@ settings:
 
   link_opening_behavior_opt:
     current_tab: 目前分頁
-    current_tab_if_not_homepage: 唔喺主頁就喺目前分頁度開啓，否則開新嘅分頁
+    current_tab_if_not_homepage: 只喺主頁先開新分頁
     new_tab: 新開分頁
     drawer: 喺櫃桶度開啓
   top_bar_link_opening_behavior: 頂部欄連結開啓行爲

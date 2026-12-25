@@ -215,7 +215,26 @@ export const originalSettings: Settings = {
   useOriginalBilibiliHomepage: false,
 }
 
-export const settings = useStorageLocal('settings', ref<Settings>(originalSettings), { mergeDefaults: true })
+let markSettingsReady: () => void
+export const settingsReady = new Promise<void>((resolve) => {
+  markSettingsReady = resolve
+})
+
+const settingsValue = ref<Settings>(originalSettings)
+export const settings = useStorageLocal('settings', computed({
+  get: () => settingsValue.value,
+  set: (value) => {
+    settingsValue.value = value
+    // useStorageAsync assigns the loaded settings or the defaults when the key is missing.
+    markSettingsReady()
+  },
+}), {
+  mergeDefaults: true,
+  onError(error) {
+    console.error(error)
+    markSettingsReady()
+  },
+})
 
 export type GridLayoutType = 'adaptive' | 'twoColumns' | 'oneColumn'
 

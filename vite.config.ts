@@ -15,6 +15,9 @@ import { MV3Hmr } from './vite-mv3-hmr'
 
 export const sharedConfig: UserConfig = {
   root: r('src'),
+  define: {
+    'import.meta.env.BEWLY_BUILD_TIME': JSON.stringify(new Date().toISOString()),
+  },
   resolve: {
     alias: {
       '~/': `${r('src')}/`,
@@ -41,9 +44,6 @@ export const sharedConfig: UserConfig = {
       strictMessage: false,
       include: [r('./src/_locales/**')],
     }),
-
-    // https://github.com/unocss/unocss
-    UnoCSS(),
 
     replace({
       '__DEV__': JSON.stringify(isDev),
@@ -102,6 +102,7 @@ export default defineConfig(({ command }) => ({
   },
   plugins: [
     ...sharedConfig.plugins!,
+    UnoCSS(),
 
     MV3Hmr(),
   ],

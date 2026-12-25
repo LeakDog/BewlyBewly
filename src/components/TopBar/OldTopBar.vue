@@ -42,15 +42,13 @@ const hideTopBar = ref<boolean>(false)
 const headerTarget = ref(null)
 const { isOutside: isOutsideTopBar } = useMouseInElement(headerTarget)
 
-// initially, assume the user is logged in cuz data retrieval is slow, which may show the login
-// button even after login. if the user is not logged in, the login button will show up later
-const isLogin = ref<boolean>(true)
+// When the page has a user ID, wait for nav before showing account controls or the sign-in button.
+const isLogin = ref<boolean | null>(mid ? null : false)
 
 const logo = ref<HTMLElement>() as Ref<HTMLElement>
 const avatarImg = ref<HTMLImageElement>() as Ref<HTMLImageElement>
 const avatarShadow = ref<HTMLImageElement>() as Ref<HTMLImageElement>
 const favoritesPopRef = ref<any>()
-const momentsPopRef = ref()
 
 const scrollTop = ref<number>(0)
 const oldScrollTop = ref<number>(0)
@@ -181,7 +179,6 @@ const moments = useDelayedHover({
   beforeEnter: () => closeAllTopBarPopup('moments'),
   enter: () => {
     popupVisible.moments = true
-    momentsPopRef.value && momentsPopRef.value.checkIfHasNewMomentsThenUpdateMoments()
   },
   leave: () => {
     popupVisible.moments = false
@@ -348,15 +345,18 @@ function handleScroll() {
 }
 
 async function getUserInfo() {
+  if (!mid)
+    return
+
   try {
     const res = await api.user.getUserInfo()
 
-    if (res.code === 0) {
-      isLogin.value = true
+    // The background request can use a different browser session from this page.
+    if (res.code === 0 && res.data?.isLogin === true && String(res.data.mid) === mid) {
       Object.assign(userInfo, res.data)
+      isLogin.value = true
     }
-    // Account not logged in
-    else if (res.code === -101) {
+    else {
       isLogin.value = false
     }
   }
@@ -615,7 +615,7 @@ defineExpose({
             text="$bew-text-1" border="1 $bew-border-color" rounded-full
             transform-gpu
           >
-            <div v-if="!isLogin" class="right-side-item">
+            <div v-if="isLogin === false" class="right-side-item">
               <a href="https://passport.bilibili.com/login" class="login">
                 <div i-ic:outline-account-circle class="text-xl mr-2" />{{
                   $t('topbar.sign_in')
@@ -701,7 +701,7 @@ defineExpose({
                   </ALink>
 
                   <Transition name="slide-in">
-                    <MomentsPop v-show="popupVisible.moments" ref="momentsPopRef" class="bew-popover" />
+                    <MomentsPop v-show="popupVisible.moments" :visible="popupVisible.moments" class="bew-popover" />
                   </Transition>
                 </div>
 

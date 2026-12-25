@@ -1,31 +1,22 @@
 import { usePreferredDark } from '@vueuse/core'
 
+import { getIframeTheme } from '~/composables/iframeTheme'
 import { settings } from '~/logic'
 import { runWhenIdle } from '~/utils/lazyLoad'
 import { setCookie } from '~/utils/main'
 import { executeTimes } from '~/utils/timer'
 
 export function useDark() {
+  const iframeTheme = getIframeTheme()
   const isPreferredDark = usePreferredDark()
   const currentSystemColorScheme = computed(() => isPreferredDark.value ? 'dark' : 'light')
-  const currentAppColorScheme = computed((): 'dark' | 'light' => {
-    if (settings.value.theme !== 'auto')
-      return settings.value.theme
-    else
-      return currentSystemColorScheme.value
-  })
+  const theme = computed(() => iframeTheme?.value ?? settings.value.theme)
+  const currentAppColorScheme = computed(() => theme.value === 'auto' ? currentSystemColorScheme.value : theme.value)
   const isDark = computed(() => currentAppColorScheme.value === 'dark')
   let themeChangeTimer: NodeJS.Timeout | null = null
 
-  // Watch for changes in the 'settings.value.theme' variable and add the 'dark' class to the 'mainApp' element
-  // to prevent some Unocss dark-specific styles from failing to take effect
-  watch(
-    () => [settings.value.theme, isPreferredDark.value],
-    () => {
-      setAppAppearance()
-    },
-    { immediate: true },
-  )
+  // Apply the theme to the page so dark styles also work outside the extension's components.
+  watch(() => [theme.value, isPreferredDark.value], setAppAppearance, { immediate: true })
 
   // use watchEffect instead of onMounted because onMounted is only aviailable in setup function
   watchEffect(() => {

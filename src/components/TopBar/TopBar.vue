@@ -47,9 +47,8 @@ const hideTopBar = ref<boolean>(false)
 const headerTarget = ref(null)
 const { isOutside: isOutsideTopBar } = useMouseInElement(headerTarget)
 
-// initially, assume the user is logged in cuz data retrieval is slow, which may show the login
-// button even after login. if the user is not logged in, the login button will show up later
-const isLogin = ref<boolean>(true)
+// When the page has a user ID, wait for nav before showing account controls or the sign-in button.
+const isLogin = ref<boolean | null>(mid ? null : false)
 
 const logo = ref<HTMLElement>() as Ref<HTMLElement>
 const avatarImg = ref<HTMLImageElement>() as Ref<HTMLImageElement>
@@ -376,15 +375,18 @@ function handleScroll() {
 }
 
 async function getUserInfo() {
+  if (!mid)
+    return
+
   try {
     const res = await api.user.getUserInfo()
 
-    if (res.code === 0) {
-      isLogin.value = true
+    // The background request can use a different browser session from this page.
+    if (res.code === 0 && res.data?.isLogin === true && String(res.data.mid) === mid) {
       Object.assign(userInfo, res.data)
+      isLogin.value = true
     }
-    // Account not logged in
-    else if (res.code === -101) {
+    else {
       isLogin.value = false
     }
   }
@@ -605,7 +607,7 @@ defineExpose({
             transform-gpu
           >
             <div
-              v-if="!isLogin"
+              v-if="isLogin === false"
               class="right-side-item"
               important-w-auto
             >
@@ -665,6 +667,7 @@ defineExpose({
                     <MomentsPop
                       v-show="popupVisible.moments"
                       ref="momentsTransformer"
+                      :visible="popupVisible.moments"
                       class="bew-popover"
                       @click.stop="() => {}"
                     />

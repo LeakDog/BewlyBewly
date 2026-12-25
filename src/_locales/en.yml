@@ -65,6 +65,9 @@ settings:
   menu_home: Home
   menu_compatibility: Compatibility
   menu_about: About
+  about_fork: Maintained fork
+  about_repository: Maintained repository
+  about_build_time: Build time (UTC)
 
   # Settings group
   group_common: Common
@@ -135,7 +138,7 @@ settings:
 
   link_opening_behavior_opt:
     current_tab: Current tab
-    current_tab_if_not_homepage: Current tab if not the homepage, otherwise new tab
+    current_tab_if_not_homepage: New tab only from the homepage
     new_tab: New tab
     drawer: Open in drawer
   top_bar_link_opening_behavior: Top bar link opening behavior
