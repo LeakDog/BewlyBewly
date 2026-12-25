@@ -51,6 +51,18 @@
     .ep-text-input {
       background: unset;
     }
+
+    // The page-wide inversion needs darker source colors to keep small chart labels readable.
+    .home-v2-card__tip,
+    .home-v2 .do-tabs__tab:not(.is-active),
+    .home-v2 .do-trend__legend,
+    .home-v2 .do-trend__date {
+      color: var(--bew-text-auto);
+    }
+
+    .home-v2 .do-trend__chart canvas {
+      filter: brightness(0.75);
+    }
   }
   // #endregion
 }

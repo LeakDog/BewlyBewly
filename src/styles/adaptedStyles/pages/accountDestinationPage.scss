@@ -2,7 +2,8 @@
   &.modify-fonts {
     .pay-center-wrapper,
     .pay-center-wrapper .pay-bcoin-num,
-    #main .medalList,
+    .pay-center-wrapper .el-input__inner,
+    #main :is(.curMedal, .medalList),
     #live-center-app {
       font-family: var(--bew-fonts);
     }
@@ -23,8 +24,19 @@
     .pay-center-wrapper {
       .nav-user-info-wp,
       .left-nav-wp,
-      .pay-bcoin-index-content {
+      .pay-bcoin-index-content,
+      .pay-bcoin-recharge-content,
+      .pay-bcoin-record-content {
         background-color: var(--bew-elevated-solid);
+      }
+
+      .nav-user-info-wp,
+      .left-nav-wp,
+      .left-nav-title,
+      .pay-bcoin-recharge-wp,
+      .pay-bcoin-record-wp,
+      .pay-bcoin-index-title {
+        border-color: var(--bew-border-color);
       }
 
       .pay-bcoin-index-title {
@@ -34,7 +46,10 @@
       .nav-user-top-name,
       .nav-user-pay-info span,
       .left-nav-link-item,
-      .pay-bcoin-txt {
+      .pay-bcoin-txt,
+      .pay-rechange-item,
+      .pay-recharge-diy-wp,
+      .qrpay-content .pay-tips {
         color: var(--bew-text-1);
       }
 
@@ -42,7 +57,12 @@
       .nav-user-pay-shell,
       .pay-bcoin-help-txt,
       .pay-bcoin-index-name,
-      .pay-bcoin-two-title {
+      .pay-bcoin-two-title,
+      .pay-bcoin-recharge-content-title,
+      .pay-rechange-item-bottom,
+      .pay-recharge-diy-static,
+      .pay-rechange-agreement .el-checkbox__label,
+      .pay-bcoin-record-content .part-title {
         color: var(--bew-text-2);
       }
 
@@ -52,7 +72,10 @@
         color: var(--bew-theme-color);
       }
 
-      .pay-bcoin-num {
+      .pay-bcoin-num,
+      .qrpay-content :is(.price, .more-btn),
+      .pay-rechange-agreement a,
+      .pay-tab-item:not(.pay-tab-item-selected) {
         color: var(--bew-theme-color);
       }
 
@@ -62,6 +85,109 @@
 
         &:hover {
           background-color: var(--bew-theme-color-80);
+        }
+      }
+
+      .pay-rechange-item,
+      .pay-recharge-diy-wp {
+        border-color: var(--bew-border-color);
+
+        &:hover,
+        &:focus-within {
+          border-color: var(--bew-theme-color);
+        }
+      }
+
+      .pay-rechange-item-selected {
+        background-color: var(--bew-fill-1);
+        border-color: var(--bew-theme-color);
+        color: var(--bew-theme-color);
+
+        .pay-rechange-item-bottom {
+          color: inherit;
+        }
+      }
+
+      .pay-recharge-diy-wp input,
+      .pay-bcoin-record-content .el-input__inner,
+      .pay-rechange-agreement .el-checkbox__input:not(.is-checked) .el-checkbox__inner {
+        background-color: var(--bew-content-solid);
+        border-color: var(--bew-border-color);
+        color: var(--bew-text-1);
+      }
+
+      .pay-bcoin-record-content .el-table {
+        &,
+        tr {
+          background-color: var(--bew-elevated-solid);
+          color: var(--bew-text-1);
+        }
+
+        &::before {
+          background-color: var(--bew-border-color);
+        }
+
+        :is(td, th).el-table__cell {
+          border-color: var(--bew-border-color);
+          color: var(--bew-text-1);
+        }
+
+        th.el-table__cell {
+          background-color: var(--bew-content-solid);
+        }
+
+        th .cell,
+        .el-table__empty-text {
+          color: var(--bew-text-2);
+        }
+
+        .el-table__body tr:hover > td.el-table__cell {
+          background-color: var(--bew-elevated-solid-hover);
+        }
+      }
+    }
+
+    // Element UI inserts the record date picker directly under body.
+    body:has(.pay-bcoin-record-content) .el-date-picker {
+      background-color: var(--bew-elevated-solid);
+      border-color: var(--bew-border-color);
+      color: var(--bew-text-1);
+
+      :is(th, .el-date-picker__time-header) {
+        border-color: var(--bew-border-color);
+        color: var(--bew-text-2);
+      }
+
+      :is(.el-date-picker__header-label, .el-picker-panel__icon-btn, .el-month-table .cell, .el-year-table .cell) {
+        color: var(--bew-text-1);
+      }
+
+      :is(.prev-month, .next-month) {
+        color: var(--bew-text-3);
+      }
+
+      :is(.el-date-table .available:hover, .el-date-picker__header-label:hover, .el-picker-panel__icon-btn:hover) {
+        color: var(--bew-theme-color);
+      }
+
+      .el-date-table td.disabled div {
+        background-color: var(--bew-content-solid);
+        color: var(--bew-text-3);
+      }
+
+      &[x-placement^="bottom"] .popper__arrow {
+        border-bottom-color: var(--bew-border-color);
+
+        &::after {
+          border-bottom-color: var(--bew-elevated-solid);
+        }
+      }
+
+      &[x-placement^="top"] .popper__arrow {
+        border-top-color: var(--bew-border-color);
+
+        &::after {
+          border-top-color: var(--bew-elevated-solid);
         }
       }
     }
@@ -84,12 +210,25 @@
         }
       }
 
+      .curMedal,
+      .medalList .single .info {
+        background-color: var(--bew-elevated-solid);
+        background-blend-mode: multiply;
+      }
+
+      .medalList .single .info {
+        border-radius: inherit;
+      }
+
       .curMedal .info .name,
+      .medalList .single .info .name,
+      .medalList .list p,
       .medalList .title .name,
       .medalList .emptyDes {
         color: var(--bew-text-1);
       }
 
+      .medalList .single .info .num,
       .medalList .mount,
       .medalList .noList p {
         color: var(--bew-text-2);
@@ -106,30 +245,110 @@
       .section-block,
       .tabnav,
       .selector,
-      .no-data {
+      .no-data,
+      .laboratory-content,
+      .favourite-card,
+      .center-grid,
+      .main-ctnr .task-item,
+      .bill-page :is(.bill-announcement, .bill-overview, .bill-detail-list) {
         background-color: var(--bew-elevated-solid);
         border-color: var(--bew-border-color);
       }
 
       .link-footer,
       .bettery-block,
-      #nav-searchform {
+      #nav-searchform,
+      .link-input,
+      .link-panigation .panigation,
+      .main-ctnr .bl-button.disabled,
+      .bill-page :is(.bill-select .current, .table-head) {
         background-color: var(--bew-content-solid);
         border-color: var(--bew-border-color);
       }
 
       .link-navbar .nav-item,
       .link-navbar .text-label,
+      .link-navbar .nav-logo,
       .nav-search-content,
       .search-btn,
+      .side-bar .nav-item,
       .side-bar .link-ctnr span,
-      .page-title .v-middle,
-      .user-info .user-name {
+      .main-ctnr .page-title,
+      .user-info .user-name,
+      .favourite-card .anchor-info .anchor-name,
+      .favourite-card .unlive-anchor,
+      .laboratory-content .config-item .title,
+      .selector .current,
+      .task-item .task-title,
+      .bill-page :is(.heading-main .title, .amount-value),
+      .center-grid tbody :is(tr, td),
+      .link-input,
+      .link-panigation .panigation {
         color: var(--bew-text-1);
       }
 
-      .tabnav .tabnav-content {
+      .tabnav .tabnav-content,
+      .side-bar .sub-pages-item,
+      .favourite-card .anchor-info > .title,
+      .favourite-card .all-follow span,
+      .favourite-card .other-info-ctnr > div,
+      .laboratory-content,
+      .laboratory-content .config-item .subtitle,
+      .task-item .task-status,
+      .bill-page :is(.filter-label, .amount-label, .table-head),
+      .center-grid thead tr {
         color: var(--bew-text-2);
+      }
+
+      .link-navbar .item-icon:is(.item-icon-linkPanel, .item-icon-recharge, .item-icon-electronDownload) {
+        filter: invert(1) hue-rotate(180deg);
+      }
+
+      .side-bar .nav-item:hover,
+      .side-bar .sub-pages-item:hover,
+      .side-bar .sub-pages-item.active,
+      .center-grid tbody tr:nth-child(odd) {
+        background-color: var(--bew-fill-1);
+      }
+
+      .tabnav .current .tabnav-content,
+      .side-bar .sub-pages-item:hover,
+      .side-bar .sub-pages-item.active,
+      .favourite-card :is(.anchor-name, .unlive-anchor):hover {
+        color: var(--bew-theme-color);
+      }
+
+      .favourite-card :is(.anchor-info, .attend-btn.btn-default),
+      .laboratory-content .config-item {
+        border-color: var(--bew-border-color);
+      }
+
+      .favourite-card .attend-btn.btn-default {
+        background-color: var(--bew-content-solid);
+        color: var(--bew-text-2);
+      }
+
+      .link-input:focus,
+      .link-panigation .panigation:not(.unavailable):hover {
+        border-color: var(--bew-theme-color);
+      }
+
+      .link-input.disabled,
+      .main-ctnr .bl-button.disabled {
+        color: var(--bew-text-3);
+      }
+
+      .link-panigation .panigation {
+        &.selected {
+          background-color: var(--bew-theme-color);
+          border-color: var(--bew-theme-color);
+          color: var(--bew-text-auto);
+        }
+
+        &.unavailable {
+          border-color: var(--bew-border-color);
+          color: var(--bew-text-3);
+        }
       }
 
       .link-footer :is(a, li, .logo, .footer-img-text) {

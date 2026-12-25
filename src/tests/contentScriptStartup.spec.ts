@@ -110,6 +110,8 @@ it.each([
   ['https://passport.bilibili.com/account/security?from=account', 'accountSettingsPage'],
   ['https://live.bilibili.com/p/html/live-fansmedal-wall/', 'accountDestinationPage'],
   ['https://pay.bilibili.com/pay-v2-web/bcoin_index', 'accountDestinationPage'],
+  ['https://pay.bilibili.com/pay-v2-web/bcoin_recharge', 'accountDestinationPage'],
+  ['https://pay.bilibili.com/pay-v2-web/bcoin_record', 'accountDestinationPage'],
   ['https://pay.bilibili.com/paywallet-fe/bb_balance.html', 'accountDestinationPage'],
   ['https://link.bilibili.com/p/center/index#/user-center', 'accountDestinationPage'],
 ])('applies only native-page styling on %s', async (url, pageClass) => {

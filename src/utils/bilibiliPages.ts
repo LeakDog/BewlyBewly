@@ -15,7 +15,7 @@ export function isPassportSecurityPage(url: string) {
 }
 
 export function isAccountDestinationPage(url: string) {
-  return /^https?:\/\/(?:live\.bilibili\.com\/p\/html\/live-fansmedal-wall|link\.bilibili\.com\/p\/center\/index|pay\.bilibili\.com\/(?:pay-v2-web\/bcoin_index|(?:paywallet-fe\/)?bb_balance\.html))\/?(?:[?#]|$)/.test(url)
+  return /^https?:\/\/(?:live\.bilibili\.com\/p\/html\/live-fansmedal-wall|link\.bilibili\.com\/p\/center\/index|pay\.bilibili\.com\/(?:pay-v2-web\/bcoin_(?:index|recharge|record)|(?:paywallet-fe\/)?bb_balance\.html))\/?(?:[?#]|$)/.test(url)
 }
 
 export function isCreativeCenterPage(url: string) {

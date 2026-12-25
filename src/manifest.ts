@@ -63,6 +63,8 @@ export async function getManifest() {
           '*://live.bilibili.com/p/html/live-fansmedal-wall*',
           '*://link.bilibili.com/p/center/index*',
           '*://pay.bilibili.com/pay-v2-web/bcoin_index*',
+          '*://pay.bilibili.com/pay-v2-web/bcoin_recharge*',
+          '*://pay.bilibili.com/pay-v2-web/bcoin_record*',
           '*://pay.bilibili.com/paywallet-fe/bb_balance.html*',
           '*://pay.bilibili.com/bb_balance.html*',
         ],
