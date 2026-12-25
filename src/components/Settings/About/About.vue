@@ -14,6 +14,7 @@ const buildTime = import.meta.env.BEWLY_BUILD_TIME
 
 const importSettingsRef = ref<HTMLElement>()
 const hasNewVersion = ref<boolean>(false)
+const contributorsImageFailed = ref(false)
 const dialogVisible = reactive({
   sponsor: false,
   justWannaChangeTheJob: false,
@@ -323,10 +324,13 @@ async function checkGitHubRelease() {
             :href="`${homepage}/graphs/contributors`" target="_blank" rel="noopener noreferrer"
           >
             <img
+              v-if="!contributorsImageFailed"
               :src="`https://contrib.rocks/image?repo=${forkRepository}`"
               :alt="$t('settings.contributors')"
               w-full
+              @error="contributorsImageFailed = true"
             >
+            <span v-else un-text="$bew-theme-color" underline>{{ $t('settings.contributors') }}</span>
           </a>
         </section>
       </section>
