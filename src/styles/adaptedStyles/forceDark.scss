@@ -1,6 +1,21 @@
 html.bewly-design.forceDark.dark {
   filter: var(--bew-filter-force-dark) !important;
-  background-color: white;
+
+  &,
+  body {
+    // The page-wide filter turns these light surfaces and dark text into the dark palette.
+    background-color: white !important;
+    color: var(--bew-text-auto);
+  }
+
+  input,
+  textarea {
+    color-scheme: light;
+  }
+
+  > ::-webkit-scrollbar-track {
+    background-color: white;
+  }
 }
 
 .bewly-design.forceDark {

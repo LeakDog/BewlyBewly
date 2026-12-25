@@ -13,7 +13,8 @@
       filter: invert(1) hue-rotate(180deg);
     }
 
-    .security_content {
+    // The overview and profile form use theme colors directly; keep the filter for other panels.
+    .security_content:not(:has(.secuity-right-home, .user-setting-warp)) {
       filter: invert(0.98) hue-rotate(180deg) brightness(1.1);
 
       img,
@@ -25,6 +26,70 @@
       .no-level-img,
       .points-header-warp {
         filter: invert(0.98) hue-rotate(180deg) brightness(1.1);
+      }
+    }
+
+    .security_content:has(.secuity-right-home, .user-setting-warp) {
+      background-color: var(--bew-content-solid);
+      border-color: var(--bew-border-color);
+      color: var(--bew-text-1);
+
+      .security-right {
+        background-color: var(--bew-elevated-solid);
+      }
+
+      .security-left,
+      .security-title,
+      .security-ul,
+      .security-list-jump,
+      .security-right-title,
+      .home-to-space {
+        border-color: var(--bew-border-color);
+      }
+
+      .security-title,
+      .home-to-space,
+      .el-input.is-disabled .el-input__inner {
+        color: var(--bew-text-2);
+      }
+
+      .security-list:not(.on):hover,
+      .home-to-space:hover {
+        background-color: var(--bew-fill-1);
+      }
+
+      .security-right-title-text,
+      .curren-b,
+      .coin-link {
+        color: var(--bew-theme-color);
+      }
+
+      .security-right-title-icon,
+      .security-list.on,
+      .el-button--primary,
+      .el-radio-button.is-active .el-radio-button__inner {
+        background-color: var(--bew-theme-color);
+      }
+
+      .el-radio-button:not(.is-active) .el-radio-button__inner {
+        background-color: var(--bew-content-solid);
+        border-color: var(--bew-border-color);
+        color: var(--bew-text-2);
+      }
+
+      .el-button--primary,
+      .el-radio-button.is-active .el-radio-button__inner {
+        border-color: var(--bew-theme-color);
+        color: var(--bew-text-auto);
+      }
+
+      .el-button--primary:hover,
+      .el-button--primary:focus-visible {
+        background-color: var(--bew-theme-color-80);
+      }
+
+      .el-input.is-disabled .el-input__inner {
+        background-color: var(--bew-fill-1);
       }
     }
 
