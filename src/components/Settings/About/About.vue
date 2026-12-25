@@ -320,10 +320,11 @@ async function checkGitHubRelease() {
             {{ $t('settings.contributors') }}
           </h3>
           <a
-            href="https://github.com/hakadao/BewlyBewly/graphs/contributors" target="_blank"
+            :href="`${homepage}/graphs/contributors`" target="_blank" rel="noopener noreferrer"
           >
             <img
-              src="https://contrib.rocks/image?repo=hakadao/BewlyBewly"
+              :src="`https://contrib.rocks/image?repo=${forkRepository}`"
+              :alt="$t('settings.contributors')"
               w-full
             >
           </a>
