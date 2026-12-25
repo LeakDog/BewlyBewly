@@ -42,6 +42,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.restoreAllMocks()
   document.documentElement.classList.remove('bewly-design')
+  document.documentElement.classList.remove('feedChannelPage', 'popularPage', 'musicPage')
   document.documentElement.querySelectorAll(':scope > style').forEach(style => style.remove())
   document.body.replaceChildren()
 })
@@ -81,6 +82,26 @@ it('applies default styles on a fresh install without waiting for defaults to be
   expect(document.documentElement.classList.contains('bewly-design')).toBe(true)
   expect(useDark).toHaveBeenCalledOnce()
   expect(set).toHaveBeenCalledWith({ settings: expect.any(String) })
+})
+
+it.each([
+  ['https://www.bilibili.com/c/music/?spm_id_from=333.1007', 'feedChannelPage'],
+  ['https://www.bilibili.com/c/car', 'feedChannelPage'],
+  ['https://www.bilibili.com/v/popular/weekly', 'popularPage'],
+  ['https://www.bilibili.com/v/popular/history', 'popularPage'],
+  ['https://www.bilibili.com/v/popular/rank/all', 'popularPage'],
+  ['https://www.bilibili.com/v/popular/music', 'popularPage'],
+  ['https://music.bilibili.com/pc/music-center/', 'musicPage'],
+  ['https://music.bilibili.com/pc/rank#chart', 'musicPage'],
+])('mounts on %s and assigns its page style class', async (url, pageClass) => {
+  vi.spyOn(document, 'URL', 'get').mockReturnValue(url)
+
+  await import('~/contentScripts/index')
+
+  await vi.waitFor(() => {
+    expect(document.getElementById('bewly')).not.toBeNull()
+    expect(document.documentElement.classList.contains(pageClass)).toBe(true)
+  })
 })
 
 it('replaces the homepage without detaching the crxMouse overlay', async () => {

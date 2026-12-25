@@ -8,6 +8,7 @@ import { BEWLY_MOUNTED } from '~/constants/globalEvents'
 import { settings, settingsReady } from '~/logic'
 import { setupApp } from '~/logic/common-setup'
 import RESET_BEWLY_CSS from '~/styles/reset.css?raw'
+import { isFeedChannelPage, isMusicPage, isPopularPage } from '~/utils/bilibiliPages'
 import { runWhenIdle } from '~/utils/lazyLoad'
 import { compareVersions, injectCSS, isHomePage, isInIframe, isNotificationPage, isVideoOrBangumiPage } from '~/utils/main'
 import { SVG_ICONS } from '~/utils/svgIcons'
@@ -38,8 +39,8 @@ function isSupportedPages(): boolean {
     isHomePage()
     // video or bangumi page
     || isVideoOrBangumiPage()
-    // popular page https://www.bilibili.com/v/popular/all
-    || /https?:\/\/(?:www\.)?bilibili\.com\/v\/popular\/all.*/.test(currentUrl)
+    // popular lists and rankings
+    || isPopularPage(currentUrl)
     // search page
     || /https?:\/\/search\.bilibili\.com\.*/.test(currentUrl)
     // moments page
@@ -60,6 +61,7 @@ function isSupportedPages(): boolean {
     // notifications page
     || /https?:\/\/message\.bilibili\.com\.*/.test(currentUrl)
     // bilibili channel page b站分区页面
+    || isFeedChannelPage(currentUrl)
     || /https?:\/\/(?:www\.)?bilibili\.com\/v\/(?!popular).*/.test(currentUrl)
     // anime page & chinese anime page
     || /https?:\/\/(?:www\.)?bilibili\.com\/(?:anime|guochuang).*/.test(currentUrl)
@@ -75,8 +77,8 @@ function isSupportedPages(): boolean {
     || /^https?:\/\/account\.bilibili\.com\/.*$/.test(currentUrl)
     // login page
     || /^https?:\/\/passport\.bilibili\.com\/login.*$/.test(currentUrl)
-    // music center page 新歌熱榜 https://music.bilibili.com/pc/music-center/
-    || /https?:\/\/music\.bilibili\.com\/pc\/music-center.*$/.test(currentUrl)
+    // music center and ranking 新歌熱榜、全站音樂榜
+    || isMusicPage(currentUrl)
   ) {
     return true
   }

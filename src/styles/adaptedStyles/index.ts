@@ -3,6 +3,7 @@ import './shadowDom'
 import './thirdParties'
 
 import { settings } from '~/logic/storage'
+import { isFeedChannelPage, isMusicPage, isPopularPage } from '~/utils/bilibiliPages'
 import { isHomePage, isInIframe } from '~/utils/main'
 
 async function setupStyles() {
@@ -12,6 +13,23 @@ async function setupStyles() {
   if (isHomePage()) {
     await import('./pages/homePage.scss')
     document.documentElement.classList.add('homePage')
+  }
+
+  // popular lists and rankings 綜合熱門、每週必看、入站必刷、排行榜
+  else if (isPopularPage(currentUrl)) {
+    await import('./pages/popularPage.scss')
+    document.documentElement.classList.add('popularPage')
+  }
+
+  // video feed channels 新版分區頁
+  else if (isFeedChannelPage(currentUrl)) {
+    await import('./pages/feedChannelPage.scss')
+    document.documentElement.classList.add('feedChannelPage')
+  }
+
+  // music center and ranking 新歌熱榜、全站音樂榜
+  else if (isMusicPage(currentUrl)) {
+    document.documentElement.classList.add('musicPage')
   }
 
   // notifications page 消息页
