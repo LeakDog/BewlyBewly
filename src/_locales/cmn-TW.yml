@@ -498,6 +498,7 @@ history:
     你確定要啓用觀看記錄嗎？
 
 favorites:
+  subscribed_collections: 我追的合集與收藏夾
   unfavorite: 取消收藏
   unfavorite_confirm: |-
     要取消收藏選中的影片嗎？

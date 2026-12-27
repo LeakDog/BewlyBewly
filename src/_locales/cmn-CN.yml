@@ -496,6 +496,7 @@ history:
     你确定要开启观看历史吗？
 
 favorites:
+  subscribed_collections: 我追的合集和收藏夹
   unfavorite: 取消收藏
   unfavorite_confirm: |-
     要取消收藏选中的视频吗？
