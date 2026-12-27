@@ -2,8 +2,8 @@ Copyright © 2022 Buernia (https://github.com/Buernia), with Reserved Font Name 
 Portions Copyright © 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.
 Portions Copyright © 2015 Google Inc.
 
-Bewly CJK Dash is a subset derived from Zhudou Sans. Its internal font names
-have been changed for distribution with BewlyBewly.
+Bewly CJK Dash is a punctuation subset derived from Zhudou Sans. Its internal
+font names have been changed for distribution with BewlyBewly.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
