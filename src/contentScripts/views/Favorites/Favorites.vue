@@ -210,13 +210,26 @@ function isMusic(item: FavoriteResource) {
           {{ selectedCategory?.title }}
         </h3> -->
       </div>
-      <Empty v-if="favoriteResources.length === 0 && !isLoading" m="t-55px b-6" />
+      <div pt-55px mb-4>
+        <a
+          v-if="getUserID()"
+          :href="`https://space.bilibili.com/${getUserID()}/favlist?ftype=collect`"
+          target="_blank" rel="noopener"
+          inline-flex items-center gap-2 px-3 py-2
+          rounded="$bew-radius"
+          bg="$bew-fill-1 hover:$bew-fill-2" un-text="sm $bew-text-1"
+        >
+          {{ t('favorites.subscribed_collections') }}
+          <span i-mingcute:external-link-line aria-hidden="true" />
+        </a>
+      </div>
+      <Empty v-if="favoriteResources.length === 0 && !isLoading" mb-6 />
       <template v-else>
         <Transition name="fade">
           <Loading v-if="isFullPageLoading" w-full h-full pos="absolute top-0 left-0" mt--50px />
         </Transition>
         <!-- favorite list -->
-        <div grid="~ 2xl:cols-4 xl:cols-3 lg:cols-2 md:cols-1 sm:cols-1 cols-1 gap-5" m="t-55px b-6">
+        <div grid="~ 2xl:cols-4 xl:cols-3 lg:cols-2 md:cols-1 sm:cols-1 cols-1 gap-5" mb-6>
           <TransitionGroup name="list">
             <VideoCard
               v-for="item in favoriteResources"
