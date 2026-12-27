@@ -9,7 +9,7 @@ BewlyBewly 係一個可以自訂 Bilibili 主頁同其他常用頁面嘅瀏覽�
 ## 維護範圍
 
 - 優先維護 Chrome，其他瀏覽器唔保證有同等支援。
-- 廣東話翻譯暫停維護，現有翻譯仲用得。
+- [廣東話翻譯暫停維護](docs/CONTRIBUTING-cmn_TW.md#翻譯)，現有翻譯仲用得。
 - 想報 bug 或者提建議，可以去本 repo 嘅 [Issues](https://github.com/LeakDog/BewlyBewly/issues)，冇保證幾時覆。
 
 ## 喺 Chrome 安裝

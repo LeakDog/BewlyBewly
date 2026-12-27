@@ -29,6 +29,6 @@ pnpm exec vitest run
 
 ## 翻譯
 
-直接改 [`src/_locales/`](../src/_locales/) 入面嘅 YAML 檔案，保留訊息鍵同佔位符。廣東話翻譯暫停維護，現有翻譯仲用得。
+直接改 [`src/_locales/`](../src/_locales/) 入面嘅 YAML 檔案，保留訊息鍵同佔位符。[廣東話翻譯暫停維護](CONTRIBUTING-cmn_TW.md#翻譯)，現有翻譯仲用得。
 
 [返去 README](../README-jyut.md)

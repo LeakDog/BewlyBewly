@@ -1,34 +1,50 @@
 # Contribution Guide
 
-English | [官话 - 简体中文](CONTRIBUTING-cmn_CN.md) | [官話 - 繁體中文](CONTRIBUTING-cmn_TW.md) | [廣東話](CONTRIBUTING-jyut.md)（暫停維護）
+English | [官话 - 简体中文](https://github.com/LeakDog/BewlyBewly/blob/main/docs/CONTRIBUTING-cmn_CN.md) | [官話 - 繁體中文](https://github.com/LeakDog/BewlyBewly/blob/main/docs/CONTRIBUTING-cmn_TW.md) | [廣東話](https://github.com/LeakDog/BewlyBewly/blob/main/docs/CONTRIBUTING-jyut.md)（暫停維護）
+
+You can help by reporting a bug, sharing a design idea, testing a fix, or improving code, translations, or documentation. Chrome is the primary browser for development and testing.
+
+## Report an issue or submit a change
+
+Search the [existing issues](https://github.com/LeakDog/BewlyBewly/issues) before opening one. If you find the same issue, add new reproduction details there. Keep each report focused on one problem or suggestion.
+
+- **Bug reports:** Include the browser and extension versions, the page URL and tab, relevant settings, steps to reproduce, and what you expected versus what happened. If you can, temporarily disable BewlyBewly and reload the page to see whether the issue also occurs on Bilibili itself.
+- **Unsupported pages and design ideas:** Share the page URL and how to reach it, what should stay visible or change, and any existing BewlyBewly page that could serve as a reference. For color or layout issues, say whether you were using light or dark mode and whether the page style adaptation setting was enabled. Screenshots are welcome; cover personal information before sharing them.
 
 ## Build and test in Chrome
 
-Clone or download [this repository](https://github.com/LeakDog/BewlyBewly) and install [Node.js](https://nodejs.org/) and [pnpm](https://pnpm.io/). From the repository root:
+Fork [the repository](https://github.com/LeakDog/BewlyBewly), clone your fork, and create a branch from `main`. Use an LTS version of [Node.js](https://nodejs.org/) and the [pnpm](https://pnpm.io/) version specified in `packageManager` in [`package.json`](https://github.com/LeakDog/BewlyBewly/blob/main/package.json). From the repository root:
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm build
 ```
 
-In `chrome://extensions/`, enable **Developer mode** and use **Load unpacked** to select `extension/`. After changing the code, run `pnpm build` again, reload the extension, and refresh the Bilibili page you are testing.
+In a separate Chrome profile, open `chrome://extensions/`, enable **Developer mode**, and use **Load unpacked** to select `extension/`. After changing the code, rebuild, click **Reload** for the extension, and refresh the Bilibili page you are testing.
 
-Before submitting changes, run the relevant checks:
+## Verify your change
+
+For code changes, run the relevant checks:
 
 ```sh
-pnpm lint
-pnpm typecheck --noEmit
-pnpm exec vitest run
+pnpm run lint
+pnpm run typecheck --noEmit
+pnpm run test --run
 ```
 
-## Report an issue or submit a change
+For Bilibili page changes, compare the real page with adaptation on and off. Check light and dark modes, opening the URL directly and navigating to it within the site, and any affected settings. If the issue requires a populated list, a signed-in account, or another specific state, say which of those you could verify. For changes that affect packaging or Firefox, also run `pnpm run build-firefox`.
 
-- Search [existing issues](https://github.com/LeakDog/BewlyBewly/issues) first. For a bug report, include the browser and extension versions, the affected page, relevant settings, and steps to reproduce it.
-- Open pull requests against `main`. Describe the change and how you verified it. Link the relevant issue when there is one.
-- Keep commits focused and use descriptive prefixes, for example `fix(dock): refresh the activity page` or `docs: update installation steps`.
+## Open a pull request
+
+1. For a new feature or substantial behavior change, discuss the proposed approach in an issue before investing in the implementation.
+2. Keep the change focused. Follow the project conventions in [`AGENTS.md`](https://github.com/LeakDog/BewlyBewly/blob/main/AGENTS.md) and leave out build artifacts, browser profiles, and unrelated formatting changes.
+3. Open the pull request against `main`. Explain the problem and what changed, link the related issue, and list the checks you ran and anything you could not verify. For UI changes, include before-and-after screenshots when helpful.
+4. Use a descriptive commit message, such as `fix(dock): refresh the activity page` or `docs: update installation steps`.
 
 ## Translations
 
-Edit the YAML files in [`src/_locales/`](../src/_locales/) directly. Keep message keys and placeholders intact. Cantonese translation maintenance is paused; the existing translation remains available.
+Edit the YAML files in [`src/_locales/`](https://github.com/LeakDog/BewlyBewly/tree/main/src/_locales). Reuse existing message keys where the meaning matches, and preserve placeholders. Add new UI text in Simplified Chinese, Traditional Chinese, and English.
 
-[Back to the README](../README.md)
+The current maintainer doesn't use Cantonese and isn't familiar enough with its wording or tone to translate or revise it reliably. The existing Cantonese translation remains available. If you use Cantonese, you're welcome to suggest wording in an issue or submit or review a pull request for [`jyut.yml`](https://github.com/LeakDog/BewlyBewly/blob/main/src/_locales/jyut.yml).
+
+[Back to the README](https://github.com/LeakDog/BewlyBewly/blob/main/README.md)
