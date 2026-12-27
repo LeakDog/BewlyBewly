@@ -15,6 +15,11 @@ const mainStore = useMainStore()
 const { handleBackToTop, openHomeFilters } = useBewlyApp()
 const handleThrottledBackToTop = useThrottleFn((targetScrollTop: number = 0) => handleBackToTop(targetScrollTop), 1000)
 
+const popularLinks = [
+  { href: 'https://www.bilibili.com/v/popular/weekly', label: 'topbar.logo_dropdown.weekly', icon: 'i-mingcute:calendar-2-line' },
+  { href: 'https://www.bilibili.com/v/popular/history', label: 'topbar.logo_dropdown.must_watch', icon: 'i-mingcute:fire-fill' },
+]
+
 const activatedPage = ref<HomeSubPage>(HomeSubPage.ForYou)
 const pages = {
   [HomeSubPage.ForYou]: defineAsyncComponent(() => import('./components/ForYou.vue')),
@@ -273,6 +278,19 @@ function toggleTabContentLoading(loading: boolean) {
           </div>
         </div>
       </header>
+
+      <div v-if="activatedPage === HomeSubPage.Trending" flex flex-wrap gap-2 mb-4>
+        <a
+          v-for="link in popularLinks" :key="link.href"
+          :href="link.href" target="_blank" rel="noopener"
+          inline-flex items-center gap-2 px-3 py-2
+          rounded="$bew-radius"
+          bg="$bew-fill-1 hover:$bew-fill-2" un-text="sm $bew-text-1"
+        >
+          <span :class="link.icon" aria-hidden="true" />
+          {{ $t(link.label) }}
+        </a>
+      </div>
 
       <Transition name="page-fade">
         <KeepAlive include="ForYou">
