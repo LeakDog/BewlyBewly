@@ -43,6 +43,32 @@ injectFunction(
 
 window.___inject = true
 
+// The native video share control writes synchronously in its click handler.
+// Leave other clipboard writes alone, including other controls on video pages.
+if (location.hostname === 'www.bilibili.com' && location.pathname.startsWith('/video/') && navigator.clipboard?.writeText) {
+  const clipboard = navigator.clipboard
+  const writeText = clipboard.writeText
+  clipboard.writeText = function (...args) {
+    const event = window.event
+    const [text] = args
+    if (typeof text === 'string' && event?.type === 'click' && event.isTrusted
+      && event.composedPath().some(node => node instanceof Element && node.matches('.video-share-dropdown .copy-link'))) {
+      args[0] = text.replace(/(https?:\/\/(?:www\.)?bilibili\.com\/video\/(?:BV[\da-z]+|av\d+)\/?)\?([^\s#<>"'【】（）。，；！？、]+)/gi, (url, path, query) => {
+        const params = query.split('&')
+        const kept = params.filter((param) => {
+          const entry = new URLSearchParams(`?${param}`)
+          return !entry.has('share_source') && !entry.has('vd_source')
+        })
+        if (kept.length === params.length)
+          return url
+        const cleaned = kept.join('&')
+        return cleaned ? `${path}?${cleaned}` : path
+      })
+    }
+    return writeText.apply(this, args)
+  }
+}
+
 // Bilibili doesn't expose the VIP nickname as a CSS part. Install the style
 // when this specific comment component creates its shadow root.
 if (typeof CSSStyleSheet.prototype.replaceSync === 'function' && 'adoptedStyleSheets' in ShadowRoot.prototype) {
