@@ -22,6 +22,6 @@ injectCSS(`
   @font-face {
     font-family: "CJKEmDash";
     unicode-range: U+2014, U+2E3A-2E3B;
-    src: url(${browser.runtime.getURL('/assets/fonts/ZhudouSansVF-subset.woff2')}) format("woff2-variations");
+    src: url(${browser.runtime.getURL('/assets/fonts/BewlyCJKDash.ttf')}) format("truetype-variations");
   }
 `)
