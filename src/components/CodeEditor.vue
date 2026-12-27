@@ -1,11 +1,43 @@
 <script setup lang="ts">
+defineOptions({ inheritAttrs: false })
+
 defineProps<{
   modelValue: string | number
 }>()
 
 const model = defineModel<string | number>()
+const highlighting = ref<HTMLPreElement>()
+const isComposing = ref(false)
 const indent = '  '
 let allowTabExit = false
+
+const highlightedSource = computed(() => {
+  const source = String(model.value ?? '')
+  // This only recognizes a few token types. Incomplete comments and strings
+  // stay highlighted while the user is typing them.
+  const pattern = /\/\*[\s\S]*?(?:\*\/|$)|"(?:\\[\s\S]|[^"\\\r\n])*"?|'(?:\\[\s\S]|[^'\\\r\n])*'?|@[a-z-][\w-]*|!important\b/gi
+  const parts: { text: string, kind?: 'comment' | 'string' | 'keyword' }[] = []
+  let end = 0
+  for (const match of source.matchAll(pattern)) {
+    const text = match[0]
+    const start = match.index
+    if (start > end)
+      parts.push({ text: source.slice(end, start) })
+    const kind = text.startsWith('/*') ? 'comment' : text.startsWith('@') || text.startsWith('!') ? 'keyword' : 'string'
+    parts.push({ text, kind })
+    end = start + text.length
+  }
+  parts.push({ text: source.slice(end) + (source.endsWith('\n') ? ' ' : '') })
+  return parts
+})
+
+function syncHighlightScroll(event: Event) {
+  if (!highlighting.value)
+    return
+  const editor = event.currentTarget as HTMLTextAreaElement
+  highlighting.value.scrollTop = editor.scrollTop
+  highlighting.value.scrollLeft = editor.scrollLeft
+}
 
 function handleKeydown(event: KeyboardEvent) {
   if (event.key === 'Escape') {
@@ -54,17 +86,96 @@ function replaceText(editor: HTMLTextAreaElement, replacement: string, start: nu
 </script>
 
 <template>
-  <textarea
-    v-model="model"
-    w-full
-    h-500px
-    border="1 solid $bew-border-color" rounded="4px" p-2 outline-none bg="$bew-fill-1"
-    @keydown="handleKeydown" @blur="allowTabExit = false"
-  />
+  <div class="code-editor" :class="{ 'is-composing': isComposing }" bg="$bew-fill-1" rounded="4px">
+    <pre ref="highlighting" class="code-highlight" aria-hidden="true"><span v-for="(part, index) in highlightedSource" :key="index" :class="part.kind">{{ part.text }}</span></pre>
+    <textarea
+      v-model="model"
+      v-bind="$attrs"
+      class="code-input"
+      w-full h-500px
+      border="1 solid $bew-border-color" rounded="4px" outline-none
+      @keydown="handleKeydown" @blur="allowTabExit = false"
+      @scroll="syncHighlightScroll"
+      @compositionstart="isComposing = true" @compositionend="isComposing = false"
+    />
+  </div>
 </template>
 
 <style lang="scss" scoped>
-textarea {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; /* 1 */
+.code-editor {
+  position: relative;
+  color: var(--bew-text-1);
+}
+
+.code-input,
+.code-highlight {
+  box-sizing: border-box;
+  padding: 0.5rem;
+  margin: 0;
+  color: inherit;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  font-variant-ligatures: none;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  tab-size: 2;
+  overflow-y: scroll;
+}
+
+.code-input {
+  display: block;
+  position: relative;
+  background: transparent;
+  color: transparent;
+  caret-color: var(--bew-text-1);
+
+  &::selection {
+    color: var(--bew-text-1);
+  }
+}
+
+.code-highlight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: 1px solid transparent;
+
+  &::-webkit-scrollbar-thumb {
+    background: transparent;
+  }
+
+  .comment {
+    color: var(--bew-text-2);
+  }
+
+  .string {
+    color: color-mix(in oklab, var(--bew-success-color) 65%, var(--bew-text-1));
+  }
+
+  .keyword {
+    color: color-mix(in oklab, var(--bew-error-color) 65%, var(--bew-text-1));
+  }
+}
+
+.is-composing {
+  .code-highlight {
+    visibility: hidden;
+  }
+
+  .code-input {
+    color: inherit;
+  }
+}
+
+@media (forced-colors: active) {
+  .code-highlight {
+    visibility: hidden;
+  }
+
+  .code-input {
+    color: FieldText;
+    caret-color: FieldText;
+  }
 }
 </style>
