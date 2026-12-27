@@ -22,6 +22,13 @@ pnpm build
 
 In a separate Chrome profile, open `chrome://extensions/`, enable **Developer mode**, and use **Load unpacked** to select `extension/`. After changing the code, rebuild, click **Reload** for the extension, and refresh the Bilibili page you are testing.
 
+## Using AI tools
+
+- You may use AI to help with a contribution. Review and understand what you submit so you can explain the change and its effects. Verify the claims you make in issues, pull requests, and comments.
+- If your final change incorporates AI-generated key logic, a complete test case, a section of documentation, or a batch of translations, briefly note the affected parts in the pull request. This also applies if you reworked the output but kept its substance. Understanding code, discussing ideas, and routine copyediting do not require disclosure.
+- Report the checks you actually ran, their results, and what you could not verify. For Bilibili page changes, you can use automation to drive a real browser if you review what actually rendered and how it responded. Label mock data as such; mockups, synthetic screenshots, and inferences do not count as live-site testing.
+- Keep cookies, tokens, signed-in browser profiles, and other nonpublic data out of AI tools. Redact sensitive information from screenshots, logs, network traces, and page content before sharing. Check what your tools collect or upload automatically; if you cannot reliably redact it, do not share it.
+
 ## Verify your change
 
 For code changes, run the relevant checks:
