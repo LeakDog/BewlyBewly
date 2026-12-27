@@ -57,6 +57,7 @@ export interface Settings {
 
   sidebarPosition: 'left' | 'right'
   autoHideSidebar: boolean
+  showBewlyHomeOnSidebar: boolean
 
   theme: 'light' | 'dark' | 'auto'
   themeColor: string
@@ -161,6 +162,7 @@ export const originalSettings: Settings = {
 
   sidebarPosition: 'right',
   autoHideSidebar: false,
+  showBewlyHomeOnSidebar: true,
 
   theme: 'auto',
   themeColor: '#00a1d6',

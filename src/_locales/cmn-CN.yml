@@ -89,6 +89,7 @@ settings:
   group_topbar: 顶栏
   group_dock: Dock 栏
   group_sidebar: 侧边栏
+  show_bewly_home_on_sidebar: 显示 BewlyBewly 首页入口
   group_sidebar_desc: 位于主页以外的页面右侧或左侧，通常有亮/暗模式切换按钮和设置按钮。
   group_color: 颜色
   group_wallpaper: 背景图片
@@ -414,6 +415,7 @@ topbar:
 dock:
   search: 搜索
   home: 首页
+  open_bewly_home: 打开 BewlyBewly 首页
   anime: 番剧
   history: 观看历史
   favorites: 收藏

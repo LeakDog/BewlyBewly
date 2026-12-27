@@ -89,6 +89,7 @@ settings:
   group_topbar: Top Bar
   group_dock: Dock
   group_sidebar: Sidebar
+  show_bewly_home_on_sidebar: Show the BewlyBewly Home shortcut
   group_sidebar_desc: Located on the right or left side of pages other than the homepage, typically includes a light/dark mode toggle button and settings button.
   group_color: Color
   group_wallpaper: Wallpaper
@@ -420,6 +421,7 @@ topbar:
 dock:
   search: Search
   home: Home
+  open_bewly_home: Open BewlyBewly Home
   anime: Anime
   history: History
   favorites: Favorites
