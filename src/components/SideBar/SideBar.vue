@@ -3,6 +3,7 @@ import { Icon } from '@iconify/vue'
 
 import { useDark } from '~/composables/useDark'
 import { useDelayedHover } from '~/composables/useDelayedHover'
+import { AppPage } from '~/enums/appEnums'
 import { settings } from '~/logic'
 
 import Tooltip from '../Tooltip.vue'
@@ -10,6 +11,9 @@ import type { HoveringDockItem } from './types'
 
 const emit = defineEmits(['settings-visibility-change'])
 const { isDark, toggleDark } = useDark()
+const showBewlyHome = computed(() => settings.value.showBewlyHomeOnSidebar
+  && !settings.value.useOriginalBilibiliHomepage
+  && !settings.value.dockItemsConfig.find(item => item.page === AppPage.Home)?.useOriginalBiliPage)
 
 const hideSidebar = ref<boolean>(false)
 const sideBarContentHover = ref<boolean>(false)
@@ -46,6 +50,10 @@ function toggleHideSidebar(hide: boolean) {
   else
     hideSidebar.value = false
 }
+
+function openBewlyHome() {
+  location.href = `https://www.bilibili.com/?page=${AppPage.Home}`
+}
 </script>
 
 <template>
@@ -78,6 +86,16 @@ function toggleHideSidebar(hide: boolean) {
       pointer-events-auto
       duration-300
     >
+      <Tooltip v-if="showBewlyHome" :content="$t('dock.open_bewly_home')" placement="left">
+        <Button
+          class="ctrl-btn" :aria-label="$t('dock.open_bewly_home')"
+          style="backdrop-filter: var(--bew-filter-glass-1);"
+          center size="small" round
+          @click="openBewlyHome"
+        >
+          <span i-mingcute:home-5-line text-xl aria-hidden="true" />
+        </Button>
+      </Tooltip>
       <Tooltip :content="isDark ? $t('dock.dark_mode') : $t('dock.light_mode')" placement="left">
         <Button
           class="ctrl-btn"

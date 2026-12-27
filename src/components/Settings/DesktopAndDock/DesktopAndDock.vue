@@ -205,6 +205,9 @@ function handleToggleDockItem(dockItem: any) {
       </SettingsItem>
     </SettingsItemGroup>
     <SettingsItemGroup :title="$t('settings.group_sidebar')" :desc="$t('settings.group_sidebar_desc')">
+      <SettingsItem :title="$t('settings.show_bewly_home_on_sidebar')">
+        <Radio v-model="settings.showBewlyHomeOnSidebar" />
+      </SettingsItem>
       <SettingsItem :title="$t('settings.sidebar_position')">
         <Select v-model="settings.sidebarPosition" :options="sidebarPositions" w="full" />
       </SettingsItem>
