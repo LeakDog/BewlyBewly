@@ -216,6 +216,8 @@ $themed-panels: ".secuity-right-home, .user-setting-warp, .record-content, .coin
 
       .security-title,
       .home-to-space,
+      .user-setting-warp .userinfo-descript,
+      .user-setting-warp .uname-enable-hint,
       .el-input.is-disabled .el-input__inner {
         color: var(--bew-text-2);
       }
