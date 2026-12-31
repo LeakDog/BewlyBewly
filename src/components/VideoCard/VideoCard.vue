@@ -1,6 +1,5 @@
 <script lang="ts" setup>
 import { Icon } from '@iconify/vue'
-import type { CSSProperties } from 'vue'
 import { useToast } from 'vue-toastification'
 
 import Button from '~/components/Button.vue'
@@ -44,12 +43,10 @@ const { mainAppRef, openIframeDrawer } = useBewlyApp()
 const { setActivatedCover } = useMainStore()
 
 const showVideoOptions = ref<boolean>(false)
-const videoOptionsFloatingStyles = ref<CSSProperties>({})
 // Whether the user has marked it as disliked
 const removed = ref<boolean>(false)
 
 const moreBtnRef = ref<HTMLDivElement | null>(null)
-const contextMenuRef = ref<HTMLDivElement | null>(null)
 
 const selectedDislikeOpt = ref<{ dislikeReasonId: number }>()
 
@@ -168,28 +165,6 @@ function handleClick(event: MouseEvent) {
     event.preventDefault()
     openIframeDrawer(videoUrl.value)
   }
-}
-
-function handleMoreBtnClick(event: MouseEvent) {
-  // the distance between the bottom and the height of the more button
-  if (!moreBtnRef.value)
-    return
-  const { bottom, height } = moreBtnRef.value.getBoundingClientRect()
-
-  /**
-   * if (screen height - bottom > 406px) then context-menu offset upwards
-   * Why 406? Because the current context-menu is not a responsive layout, it can be temporarily referred to as 406
-   */
-  const offsetTop = window.innerHeight - bottom > 406 ? 0 : -406 - height
-
-  showVideoOptions.value = false
-  videoOptionsFloatingStyles.value = {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    transform: `translate(${event.x}px, ${event.y + offsetTop}px)`,
-  }
-  showVideoOptions.value = true
 }
 
 function handleUndo() {
@@ -446,7 +421,7 @@ provide('getVideoType', () => props.type!)
                   bg="hover:$bew-fill-2 active:$bew-fill-3"
                   shrink-0 w-32px h-32px m="t--3px r--4px"
                   grid place-items-center cursor-pointer rounded="50%" duration-300
-                  @click.stop.prevent="handleMoreBtnClick"
+                  @click.stop.prevent="showVideoOptions = true"
                 >
                   <div i-mingcute:more-2-line text="lg" />
                 </div>
@@ -522,22 +497,20 @@ provide('getVideoType', () => props.type!)
 
     <!-- context menu -->
     <Teleport
-      v-if="showVideoOptions && video"
+      v-if="showVideoOptions && video && moreBtnRef"
       :to="mainAppRef"
     >
       <VideoCardContextMenu
-        ref="contextMenuRef"
+        :anchor="moreBtnRef"
         :video="{
           ...video,
           url: videoUrl,
         }"
-        :context-menu-styles="videoOptionsFloatingStyles"
         :watch-later-added="canToggleWatchLater && !watchLaterPending ? isInWatchLater : null"
         @close="showVideoOptions = false"
         @removed="handleRemoved"
         @toggle-watch-later="toggleWatchLater"
       />
-      <!-- @reopen="handleMoreBtnClick" -->
     </Teleport>
   </div>
 </template>
