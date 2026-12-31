@@ -27,6 +27,11 @@ const props = withDefaults(defineProps<Props>(), {
   moreBtn: true,
 })
 
+const emit = defineEmits<{
+  (event: 'hideAuthor'): void
+  (event: 'restoreAuthor'): void
+}>()
+
 interface Props {
   skeleton?: boolean
   video?: Video
@@ -36,6 +41,7 @@ interface Props {
   horizontal?: boolean
   showPreview?: boolean
   moreBtn?: boolean
+  authorHidden?: boolean
 }
 
 const toast = useToast()
@@ -43,8 +49,8 @@ const { mainAppRef, openIframeDrawer } = useBewlyApp()
 const { setActivatedCover } = useMainStore()
 
 const showVideoOptions = ref<boolean>(false)
-// Whether the user has marked it as disliked
-const removed = ref<boolean>(false)
+const videoRemoved = ref(false)
+const removed = computed(() => videoRemoved.value || props.authorHidden)
 
 const moreBtnRef = ref<HTMLDivElement | null>(null)
 
@@ -83,7 +89,7 @@ const contentVisibility = ref<'auto' | 'visible'>('auto')
 const videoElement = ref<HTMLVideoElement | null>(null)
 
 watch(() => isHover.value, async (newValue) => {
-  if (!props.video || !newValue)
+  if (removed.value || !props.video || !newValue)
     return
 
   if (props.showPreview && settings.value.enableVideoPreview
@@ -101,6 +107,8 @@ watch(() => isHover.value, async (newValue) => {
 
       }
     }
+    if (removed.value)
+      return
     api.video.getVideoPreview({
       bvid: props.video.bvid,
       cid,
@@ -133,6 +141,9 @@ async function toggleWatchLater() {
 }
 
 function handleMouseEnter() {
+  if (removed.value)
+    return
+
   props.video && setActivatedCover(`${removeHttpFromUrl(props.video.cover)}@672w_378h_1c_!web-home-common-cover`)
 
   // fix #789
@@ -168,6 +179,10 @@ function handleClick(event: MouseEvent) {
 }
 
 function handleUndo() {
+  if (props.authorHidden) {
+    emit('restoreAuthor')
+    return
+  }
   if (props.type === 'appRcmd') {
     const params = {
       access_key: accessKey.value,
@@ -187,7 +202,7 @@ function handleUndo() {
       sign: getTvSign(params),
     }).then((res) => {
       if (res.code === 0) {
-        removed.value = false
+        videoRemoved.value = false
       }
       else {
         toast.error(res.message)
@@ -195,13 +210,13 @@ function handleUndo() {
     })
   }
   else {
-    removed.value = false
+    videoRemoved.value = false
   }
 }
 
 function handleRemoved(selectedOpt?: { dislikeReasonId: number }) {
   selectedDislikeOpt.value = selectedOpt
-  removed.value = true
+  videoRemoved.value = true
 }
 
 provide('getVideoType', () => props.type!)
@@ -257,7 +272,7 @@ provide('getVideoType', () => props.type!)
               bg="$bew-fill-4" backdrop-blur-20px mix-blend-luminosity rounded="$bew-radius" z-2
             >
               <p mb-2 color-white text-lg>
-                {{ $t('video_card.video_removed') }}
+                {{ $t(authorHidden ? 'video_card.author_hidden' : 'video_card.video_removed') }}
               </p>
               <Button
                 color="rgba(255,255,255,.35)" text-color="white" size="small"
@@ -509,6 +524,7 @@ provide('getVideoType', () => props.type!)
         :watch-later-added="canToggleWatchLater && !watchLaterPending ? isInWatchLater : null"
         @close="showVideoOptions = false"
         @removed="handleRemoved"
+        @hide-author="emit('hideAuthor')"
         @toggle-watch-later="toggleWatchLater"
       />
     </Teleport>

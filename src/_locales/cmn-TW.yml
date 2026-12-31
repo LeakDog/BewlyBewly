@@ -430,6 +430,7 @@ dock:
 video_card:
   operation:
     not_interested: 不感興趣
+    hide_author_until_refresh: 重新整理前隱藏此創作者
     filter_this_author: 在推薦中隱藏此創作者
     author_filter_added: 已加入本機推薦篩選，可在首頁設定中移除。
     open_in_new_tab: 新標籤頁開啓
@@ -445,6 +446,7 @@ video_card:
     view_the_original_cover: 檢視封面
 
   group_contribution: '{firstAuthor} 等 {num} 人共同創作'
+  author_hidden: 已隱藏此創作者的影片
   video_removed: 影片已移除
 
 home:

@@ -434,6 +434,7 @@ dock:
 video_card:
   operation:
     not_interested: Not Interested
+    hide_author_until_refresh: Hide This Creator Until Refresh
     filter_this_author: Hide this creator from recommendations
     author_filter_added: Added to local recommendation filters. Remove it in Home settings.
     open_in_new_tab: Open in New Tab
@@ -449,6 +450,7 @@ video_card:
     view_the_original_cover: View the Original Cover
 
   group_contribution: '{firstAuthor} and {num} others contributed'
+  author_hidden: Creator hidden
   video_removed: Video removed
 
 home:

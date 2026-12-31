@@ -54,6 +54,7 @@ const gridClass = computed((): string => {
 })
 
 const videoList = ref<VideoElement[]>([])
+const hiddenAuthors = reactive(new Set<number>())
 const appVideoList = ref<AppVideoElement[]>([])
 const visibleVideos = computed(() => videoList.value.filter(video => !video.item || !filterFunc.value || filterFunc.value(video.item)))
 const visibleAppVideos = computed(() => appVideoList.value.filter(video => !video.item || !appFilterFunc.value || appFilterFunc.value(video.item)))
@@ -114,7 +115,14 @@ onActivated(() => {
   initPageAction()
 })
 
+function isAuthorHidden(item?: VideoItem) {
+  if (!item || (item.is_followed && settings.value.disableFilterForFollowedUser))
+    return false
+  return hiddenAuthors.has(item.owner.mid)
+}
+
 async function initData() {
+  hiddenAuthors.clear()
   videoList.value.length = 0
   appVideoList.value.length = 0
   noMoreContent.value = false
@@ -341,6 +349,7 @@ defineExpose({ initData })
           :key="video.uniqueId"
           :skeleton="!video.item"
           type="rcmd"
+          :author-hidden="isAuthorHidden(video.item)"
           :video="video.item ? {
             id: video.item.id,
             duration: video.item.duration,
@@ -361,6 +370,8 @@ defineExpose({ initData })
           show-preview
           :horizontal="gridLayout !== 'adaptive'"
           more-btn
+          @hide-author="video.item && hiddenAuthors.add(video.item.owner.mid)"
+          @restore-author="video.item && hiddenAuthors.delete(video.item.owner.mid)"
         />
       </template>
       <template v-else>

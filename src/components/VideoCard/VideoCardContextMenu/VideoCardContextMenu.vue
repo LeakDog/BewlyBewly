@@ -20,16 +20,12 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{
   (event: 'removed', selectedOpt?: { dislikeReasonId: number }): void
+  (event: 'hideAuthor'): void
   (event: 'close'): void
   (event: 'toggleWatchLater'): void
 }>()
 
 const getVideoType = inject<() => string>('getVideoType')!
-
-const videoOptions = reactive<{ id: number, name: string }[]>([
-  { id: 1, name: '不感兴趣' },
-  { id: 2, name: '不想看此UP主' },
-])
 
 const { t } = useI18n()
 const toast = useToast()
@@ -45,6 +41,8 @@ const filterAuthor = computed(() => {
     return
   const author = props.video.author
   if (!author || Array.isArray(author) || !author.mid || !/^[1-9]\d*$/.test(String(author.mid)))
+    return
+  if (author.followed && settings.value.disableFilterForFollowedUser)
     return
   return author
 })
@@ -93,7 +91,7 @@ const commonOptions = computed((): { command: VideoOption, name: string, icon: s
       icon: 'i-mingcute:carplay-line',
     })
   }
-  if (filterAuthor.value && !(filterAuthor.value.followed && settings.value.disableFilterForFollowedUser)) {
+  if (filterAuthor.value) {
     result[2].unshift({
       command: VideoOption.AddAuthorFilter,
       name: t('video_card.operation.filter_this_author'),
@@ -128,8 +126,9 @@ useEventListener(window, 'scroll', () => {
     handleClose()
 })
 
-function handleMoreCommand(_command: number) {
-  handleRemoved()
+function hideAuthor() {
+  emit('hideAuthor')
+  handleClose()
 }
 
 function handleAppMoreCommand(command: ThreePointV2Type) {
@@ -257,17 +256,16 @@ function handleRemoved(selectedOpt?: { dislikeReasonId: number }) {
             </template>
           </template>
           <template v-else-if="getVideoType() === 'rcmd'">
-            <li
-              v-for="option in videoOptions" :key="option.id"
-              class="context-menu-item"
-              @click="handleMoreCommand(option.id)"
-            >
+            <li class="context-menu-item" @click="handleRemoved()">
               <i class="item-icon" i-solar:confounded-circle-bold-duotone />
-              {{ option.name }}
+              {{ $t('video_card.operation.not_interested') }}
             </li>
+            <li v-if="filterAuthor" class="context-menu-item" @click="hideAuthor">
+              <i class="item-icon" i-solar:confounded-circle-bold-duotone />
+              {{ $t('video_card.operation.hide_author_until_refresh') }}
+            </li>
+            <div class="divider" />
           </template>
-
-          <div v-if="getVideoType() === 'rcmd'" class="divider" />
 
           <template v-for="(optionGroup, index) in commonOptions" :key="index">
             <li
