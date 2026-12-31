@@ -22,6 +22,17 @@
   .bili-dyn-ads {
     display: none !important;
   }
+
+  // 视频标签下的活动推广。混合列表保留其他资源，只有活动时连同列表间距一起隐藏。
+  &.videoPage .left-container > .video-resource-list {
+    > .video-resource-list__item:has(> .video-resource-card.activity-m-v1:only-child),
+    &:has(> .video-resource-list__item > .video-resource-card.activity-m-v1):not(
+        :has(> :not(.video-resource-list__item), > * > :not(.video-resource-card.activity-m-v1))
+      ) {
+      display: none !important;
+    }
+  }
+
   // 主頁右下廣告卡片
   .adcard,
   // 主頁下載桌面版提示
