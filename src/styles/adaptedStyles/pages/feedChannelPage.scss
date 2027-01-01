@@ -15,9 +15,45 @@
     > .bili-header__channel {
       display: none;
     }
+
+    // Without the banner, the native header's white links sit on the page surface.
+    .bili-header__bar:not(.slide-down) {
+      .left-entry :is(.entry-title, .zhuzhan-icon, .default-entry, .loc-entry, .download-entry),
+      .right-entry__outside :is(.right-entry-text, .right-entry-icon) {
+        color: var(--bew-text-1);
+      }
+    }
   }
 
   .channel-page__body .head-cards > .channel-carousel {
     display: none;
+  }
+
+  // The hidden desktop controls can still widen the document beyond the viewport.
+  &.remove-top-bar .feedchannel-header .bili-header__bar {
+    display: none;
+  }
+
+  // The 1020px desktop grid needs room for the 40px back-to-top button and its gap.
+  @media (max-width: 1140px) {
+    &.remove-top-bar {
+      .feedchannel,
+      .feedchannel-main,
+      .fixed-side-menu {
+        min-width: 0;
+      }
+
+      .feedchannel-main {
+        width: calc(100% - 40px);
+      }
+
+      .fixed-side-menu {
+        width: calc(100% - 112px);
+      }
+
+      .channel-page__body > :is(.head-cards, .feed-cards, .loading-cards) {
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+      }
+    }
   }
 }

@@ -6,4 +6,59 @@
   .modal-wrapper .modal-title {
     border-color: var(--bew-border-color);
   }
+
+  // Element UI mounts both calendars under body, outside their respective forms.
+  &.accountSettingsPage body:has(.user-setting-warp .user-my-date) .el-date-picker,
+  &.accountDestinationPage body:has(.pay-bcoin-record-content) .el-date-picker {
+    background-color: var(--bew-elevated-solid);
+    border-color: var(--bew-border-color);
+    color: var(--bew-text-1);
+
+    :is(th, .el-date-picker__time-header) {
+      border-color: var(--bew-border-color);
+      color: var(--bew-text-2);
+    }
+
+    :is(.el-date-picker__header-label, .el-picker-panel__icon-btn, .el-month-table .cell, .el-year-table .cell) {
+      color: var(--bew-text-1);
+    }
+
+    :is(.prev-month, .next-month) {
+      color: var(--bew-text-3);
+    }
+
+    :is(.el-date-table .available:hover, .el-date-picker__header-label:hover, .el-picker-panel__icon-btn:hover),
+    :is(.el-month-table, .el-year-table) .cell:hover {
+      color: var(--bew-text-1);
+      background-color: var(--bew-fill-1);
+    }
+
+    .el-date-table td.current:not(.disabled) span,
+    :is(.el-month-table, .el-year-table) .current .cell {
+      background-color: var(--bew-fill-2);
+      color: var(--bew-text-1);
+      box-shadow: inset 0 0 0 1px var(--bew-theme-color);
+    }
+
+    .el-date-table td.disabled div {
+      background-color: var(--bew-content-solid);
+      color: var(--bew-text-3);
+    }
+
+    &[x-placement^="bottom"] .popper__arrow {
+      border-bottom-color: var(--bew-border-color);
+
+      &::after {
+        border-bottom-color: var(--bew-elevated-solid);
+      }
+    }
+
+    &[x-placement^="top"] .popper__arrow {
+      border-top-color: var(--bew-border-color);
+
+      &::after {
+        border-top-color: var(--bew-elevated-solid);
+      }
+    }
+  }
 }

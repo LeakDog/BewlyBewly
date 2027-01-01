@@ -69,7 +69,11 @@
       .left-nav-link-item:hover,
       .left-nav-link-item.on {
         background-color: var(--bew-fill-1);
-        color: var(--bew-theme-color);
+        color: var(--bew-text-1);
+      }
+
+      .left-nav-link-item.on {
+        box-shadow: inset 3px 0 var(--bew-theme-color);
       }
 
       .pay-bcoin-num,
@@ -143,51 +147,6 @@
 
         .el-table__body tr:hover > td.el-table__cell {
           background-color: var(--bew-elevated-solid-hover);
-        }
-      }
-    }
-
-    // Element UI inserts the record date picker directly under body.
-    body:has(.pay-bcoin-record-content) .el-date-picker {
-      background-color: var(--bew-elevated-solid);
-      border-color: var(--bew-border-color);
-      color: var(--bew-text-1);
-
-      :is(th, .el-date-picker__time-header) {
-        border-color: var(--bew-border-color);
-        color: var(--bew-text-2);
-      }
-
-      :is(.el-date-picker__header-label, .el-picker-panel__icon-btn, .el-month-table .cell, .el-year-table .cell) {
-        color: var(--bew-text-1);
-      }
-
-      :is(.prev-month, .next-month) {
-        color: var(--bew-text-3);
-      }
-
-      :is(.el-date-table .available:hover, .el-date-picker__header-label:hover, .el-picker-panel__icon-btn:hover) {
-        color: var(--bew-theme-color);
-      }
-
-      .el-date-table td.disabled div {
-        background-color: var(--bew-content-solid);
-        color: var(--bew-text-3);
-      }
-
-      &[x-placement^="bottom"] .popper__arrow {
-        border-bottom-color: var(--bew-border-color);
-
-        &::after {
-          border-bottom-color: var(--bew-elevated-solid);
-        }
-      }
-
-      &[x-placement^="top"] .popper__arrow {
-        border-top-color: var(--bew-border-color);
-
-        &::after {
-          border-top-color: var(--bew-elevated-solid);
         }
       }
     }
@@ -311,9 +270,16 @@
         background-color: var(--bew-fill-1);
       }
 
-      .tabnav .current .tabnav-content,
       .side-bar .sub-pages-item:hover,
-      .side-bar .sub-pages-item.active,
+      .side-bar .sub-pages-item.active {
+        color: var(--bew-text-1);
+      }
+
+      .side-bar .sub-pages-item.active {
+        box-shadow: inset 3px 0 var(--bew-theme-color);
+      }
+
+      .tabnav .current .tabnav-content,
       .favourite-card :is(.anchor-name, .unlive-anchor):hover {
         color: var(--bew-theme-color);
       }

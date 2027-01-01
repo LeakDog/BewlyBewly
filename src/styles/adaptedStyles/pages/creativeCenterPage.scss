@@ -54,6 +54,8 @@
 
     // The page-wide inversion needs darker source colors to keep small chart labels readable.
     .home-v2-card__tip,
+    .home-v2 .home-v2-card__action.is-clickable:not(:hover),
+    .home-v2 .home-v2-footer__link:not(:hover),
     .home-v2 .do-tabs__tab:not(.is-active),
     .home-v2 .do-trend__legend,
     .home-v2 .do-trend__date {
