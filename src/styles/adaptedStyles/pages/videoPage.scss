@@ -5,6 +5,13 @@
     display: none;
   }
 
+  // TOY uses fixed blue artwork but inherits the theme color for its border.
+  .video-toolbar-right
+    .video-custom-interactive-layer-entry:has(> .video-custom-interactive-layer-toy-badge)
+    > .video-custom-interactive-layer-card {
+    --brand_blue: var(--bew-bili-blue);
+  }
+
   // ai 小助手
   [class^="_VideoAssistant"] {
     --app_bg: #f1f6fc;
