@@ -428,6 +428,7 @@ dock:
 video_card:
   operation:
     not_interested: 不感兴趣
+    hide_author_until_refresh: 刷新前隐藏此 UP 主
     filter_this_author: 在推荐中屏蔽此 UP 主
     author_filter_added: 已加入本地推荐过滤，可在首页设置中移除。
     open_in_new_tab: 新标签页打开
@@ -443,6 +444,7 @@ video_card:
     view_the_original_cover: 查看封面
 
   group_contribution: '{firstAuthor} 等 {num} 人联合创作'
+  author_hidden: 已隐藏此 UP 主的视频
   video_removed: 视频已移除
 
 home:

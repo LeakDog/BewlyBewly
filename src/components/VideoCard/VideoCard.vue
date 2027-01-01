@@ -1,6 +1,5 @@
 <script lang="ts" setup>
 import { Icon } from '@iconify/vue'
-import type { CSSProperties } from 'vue'
 import { useToast } from 'vue-toastification'
 
 import Button from '~/components/Button.vue'
@@ -28,6 +27,11 @@ const props = withDefaults(defineProps<Props>(), {
   moreBtn: true,
 })
 
+const emit = defineEmits<{
+  (event: 'hideAuthor'): void
+  (event: 'restoreAuthor'): void
+}>()
+
 interface Props {
   skeleton?: boolean
   video?: Video
@@ -37,6 +41,7 @@ interface Props {
   horizontal?: boolean
   showPreview?: boolean
   moreBtn?: boolean
+  authorHidden?: boolean
 }
 
 const toast = useToast()
@@ -44,12 +49,10 @@ const { mainAppRef, openIframeDrawer } = useBewlyApp()
 const { setActivatedCover } = useMainStore()
 
 const showVideoOptions = ref<boolean>(false)
-const videoOptionsFloatingStyles = ref<CSSProperties>({})
-// Whether the user has marked it as disliked
-const removed = ref<boolean>(false)
+const videoRemoved = ref(false)
+const removed = computed(() => videoRemoved.value || props.authorHidden)
 
 const moreBtnRef = ref<HTMLDivElement | null>(null)
-const contextMenuRef = ref<HTMLDivElement | null>(null)
 
 const selectedDislikeOpt = ref<{ dislikeReasonId: number }>()
 
@@ -86,7 +89,7 @@ const contentVisibility = ref<'auto' | 'visible'>('auto')
 const videoElement = ref<HTMLVideoElement | null>(null)
 
 watch(() => isHover.value, async (newValue) => {
-  if (!props.video || !newValue)
+  if (removed.value || !props.video || !newValue)
     return
 
   if (props.showPreview && settings.value.enableVideoPreview
@@ -104,6 +107,8 @@ watch(() => isHover.value, async (newValue) => {
 
       }
     }
+    if (removed.value)
+      return
     api.video.getVideoPreview({
       bvid: props.video.bvid,
       cid,
@@ -136,6 +141,9 @@ async function toggleWatchLater() {
 }
 
 function handleMouseEnter() {
+  if (removed.value)
+    return
+
   props.video && setActivatedCover(`${removeHttpFromUrl(props.video.cover)}@672w_378h_1c_!web-home-common-cover`)
 
   // fix #789
@@ -170,29 +178,11 @@ function handleClick(event: MouseEvent) {
   }
 }
 
-function handleMoreBtnClick(event: MouseEvent) {
-  // the distance between the bottom and the height of the more button
-  if (!moreBtnRef.value)
-    return
-  const { bottom, height } = moreBtnRef.value.getBoundingClientRect()
-
-  /**
-   * if (screen height - bottom > 406px) then context-menu offset upwards
-   * Why 406? Because the current context-menu is not a responsive layout, it can be temporarily referred to as 406
-   */
-  const offsetTop = window.innerHeight - bottom > 406 ? 0 : -406 - height
-
-  showVideoOptions.value = false
-  videoOptionsFloatingStyles.value = {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    transform: `translate(${event.x}px, ${event.y + offsetTop}px)`,
-  }
-  showVideoOptions.value = true
-}
-
 function handleUndo() {
+  if (props.authorHidden) {
+    emit('restoreAuthor')
+    return
+  }
   if (props.type === 'appRcmd') {
     const params = {
       access_key: accessKey.value,
@@ -212,7 +202,7 @@ function handleUndo() {
       sign: getTvSign(params),
     }).then((res) => {
       if (res.code === 0) {
-        removed.value = false
+        videoRemoved.value = false
       }
       else {
         toast.error(res.message)
@@ -220,13 +210,13 @@ function handleUndo() {
     })
   }
   else {
-    removed.value = false
+    videoRemoved.value = false
   }
 }
 
 function handleRemoved(selectedOpt?: { dislikeReasonId: number }) {
   selectedDislikeOpt.value = selectedOpt
-  removed.value = true
+  videoRemoved.value = true
 }
 
 provide('getVideoType', () => props.type!)
@@ -282,7 +272,7 @@ provide('getVideoType', () => props.type!)
               bg="$bew-fill-4" backdrop-blur-20px mix-blend-luminosity rounded="$bew-radius" z-2
             >
               <p mb-2 color-white text-lg>
-                {{ $t('video_card.video_removed') }}
+                {{ $t(authorHidden ? 'video_card.author_hidden' : 'video_card.video_removed') }}
               </p>
               <Button
                 color="rgba(255,255,255,.35)" text-color="white" size="small"
@@ -446,7 +436,7 @@ provide('getVideoType', () => props.type!)
                   bg="hover:$bew-fill-2 active:$bew-fill-3"
                   shrink-0 w-32px h-32px m="t--3px r--4px"
                   grid place-items-center cursor-pointer rounded="50%" duration-300
-                  @click.stop.prevent="handleMoreBtnClick"
+                  @click.stop.prevent="showVideoOptions = true"
                 >
                   <div i-mingcute:more-2-line text="lg" />
                 </div>
@@ -522,22 +512,21 @@ provide('getVideoType', () => props.type!)
 
     <!-- context menu -->
     <Teleport
-      v-if="showVideoOptions && video"
+      v-if="showVideoOptions && video && moreBtnRef"
       :to="mainAppRef"
     >
       <VideoCardContextMenu
-        ref="contextMenuRef"
+        :anchor="moreBtnRef"
         :video="{
           ...video,
           url: videoUrl,
         }"
-        :context-menu-styles="videoOptionsFloatingStyles"
         :watch-later-added="canToggleWatchLater && !watchLaterPending ? isInWatchLater : null"
         @close="showVideoOptions = false"
         @removed="handleRemoved"
+        @hide-author="emit('hideAuthor')"
         @toggle-watch-later="toggleWatchLater"
       />
-      <!-- @reopen="handleMoreBtnClick" -->
     </Teleport>
   </div>
 </template>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { CSSProperties } from 'vue'
+import { useEventListener, useResizeObserver } from '@vueuse/core'
 import { useI18n } from 'vue-i18n'
 import { useToast } from 'vue-toastification'
 
@@ -10,30 +10,29 @@ import { openLinkToNewTab } from '~/utils/main'
 import { openLinkInBackground } from '~/utils/tabs'
 
 import type { Video } from '../types'
+import { getMenuPosition } from '../utils'
 import DislikeDialog from './components/DislikeDialog.vue'
 
 const props = defineProps<{
   video: Video
-  contextMenuStyles: CSSProperties
+  anchor: HTMLElement
   watchLaterAdded: boolean | null
 }>()
 const emit = defineEmits<{
   (event: 'removed', selectedOpt?: { dislikeReasonId: number }): void
+  (event: 'hideAuthor'): void
   (event: 'close'): void
-  (event: 'reopen'): void
   (event: 'toggleWatchLater'): void
 }>()
 
 const getVideoType = inject<() => string>('getVideoType')!
 
-const videoOptions = reactive<{ id: number, name: string }[]>([
-  { id: 1, name: '不感兴趣' },
-  { id: 2, name: '不想看此UP主' },
-])
-
 const { t } = useI18n()
 const toast = useToast()
-const showContextMenu = ref<boolean>(false)
+const showContextMenu = ref(true)
+const overlayRef = ref<HTMLElement>()
+const menuRef = ref<HTMLElement>()
+const menuPosition = ref({ top: '0px', left: '0px' })
 const showDislikeDialog = ref<boolean>(false)
 const showPipWindow = ref<boolean>(false)
 const { openIframeDrawer } = useBewlyApp()
@@ -42,6 +41,8 @@ const filterAuthor = computed(() => {
     return
   const author = props.video.author
   if (!author || Array.isArray(author) || !author.mid || !/^[1-9]\d*$/.test(String(author.mid)))
+    return
+  if (author.followed && settings.value.disableFilterForFollowedUser)
     return
   return author
 })
@@ -90,7 +91,7 @@ const commonOptions = computed((): { command: VideoOption, name: string, icon: s
       icon: 'i-mingcute:carplay-line',
     })
   }
-  if (filterAuthor.value && !(filterAuthor.value.followed && settings.value.disableFilterForFollowedUser)) {
+  if (filterAuthor.value) {
     result[2].unshift({
       command: VideoOption.AddAuthorFilter,
       name: t('video_card.operation.filter_this_author'),
@@ -107,12 +108,27 @@ const commonOptions = computed((): { command: VideoOption, name: string, icon: s
   return result
 })
 
-onMounted(() => {
-  showContextMenu.value = true
+function positionMenu() {
+  const overlay = overlayRef.value
+  const menu = menuRef.value
+  if (!overlay || !menu)
+    return
+
+  // The fixed overlay and the button bounds both use viewport coordinates.
+  const { top, left } = getMenuPosition(props.anchor.getBoundingClientRect(), menu, overlay)
+  menuPosition.value = { top: `${top}px`, left: `${left}px` }
+}
+
+onMounted(positionMenu)
+useResizeObserver([overlayRef, menuRef], positionMenu)
+useEventListener(window, 'scroll', () => {
+  if (showContextMenu.value && !showPipWindow.value)
+    handleClose()
 })
 
-function handleMoreCommand(_command: number) {
-  handleRemoved()
+function hideAuthor() {
+  emit('hideAuthor')
+  handleClose()
 }
 
 function handleAppMoreCommand(command: ThreePointV2Type) {
@@ -200,14 +216,6 @@ function handleClose() {
   emit('close')
 }
 
-function handleReopen() {
-  // showContextMenu.value = false
-  // showPipWindow.value = false
-  // console.log('reopen')
-  // emit('reopen')
-  handleClose()
-}
-
 function handleRemoved(selectedOpt?: { dislikeReasonId: number }) {
   emit('removed', selectedOpt)
   handleClose()
@@ -217,14 +225,21 @@ function handleRemoved(selectedOpt?: { dislikeReasonId: number }) {
 <template>
   <div>
     <!-- more popup -->
-    <div v-if="showContextMenu">
+    <div
+      v-if="showContextMenu"
+      ref="overlayRef"
+      pos="fixed inset-0" z-1002
+      @click.self="handleClose"
+      @contextmenu.self.prevent.stop="handleClose"
+    >
       <div
+        ref="menuRef"
         style="backdrop-filter: var(--bew-filter-glass-1); box-shadow: var(--bew-shadow-edge-glow-1), var(--bew-shadow-1);"
-        :style="contextMenuStyles"
+        class="context-menu"
+        :style="menuPosition"
         p-1 bg="$bew-elevated" rounded="$bew-radius"
-        min-w-200px m="t-4 l-[calc(-200px+1rem)]"
+        absolute overflow-y-auto overscroll-contain
         border="1 $bew-border-color"
-        z-10
       >
         <ul flex="~ col gap-1">
           <template v-if="getVideoType() === 'appRcmd'">
@@ -241,17 +256,16 @@ function handleRemoved(selectedOpt?: { dislikeReasonId: number }) {
             </template>
           </template>
           <template v-else-if="getVideoType() === 'rcmd'">
-            <li
-              v-for="option in videoOptions" :key="option.id"
-              class="context-menu-item"
-              @click="handleMoreCommand(option.id)"
-            >
+            <li class="context-menu-item" @click="handleRemoved()">
               <i class="item-icon" i-solar:confounded-circle-bold-duotone />
-              {{ option.name }}
+              {{ $t('video_card.operation.not_interested') }}
             </li>
+            <li v-if="filterAuthor" class="context-menu-item" @click="hideAuthor">
+              <i class="item-icon" i-solar:confounded-circle-bold-duotone />
+              {{ $t('video_card.operation.hide_author_until_refresh') }}
+            </li>
+            <div class="divider" />
           </template>
-
-          <div v-if="getVideoType() === 'rcmd'" class="divider" />
 
           <template v-for="(optionGroup, index) in commonOptions" :key="index">
             <li
@@ -270,14 +284,6 @@ function handleRemoved(selectedOpt?: { dislikeReasonId: number }) {
       </div>
     </div>
 
-    <!-- mask -->
-    <div
-      v-if="showContextMenu"
-      pos="fixed top-0 left-0" w-full h-full
-      @click="handleClose"
-      @click.right.prevent.stop="handleReopen"
-    />
-
     <DislikeDialog
       v-model="showDislikeDialog"
       :video="video"
@@ -294,6 +300,13 @@ function handleRemoved(selectedOpt?: { dislikeReasonId: number }) {
 </template>
 
 <style lang="scss" scoped>
+.context-menu {
+  width: max-content;
+  min-width: min(200px, 100% - 16px);
+  max-width: calc(100% - 16px);
+  max-height: calc(100% - 16px);
+}
+
 .context-menu-item {
   --uno: "hover:bg-$bew-fill-2 text-sm px-2.5 py-1.75 rounded-$bew-radius-half cursor-pointer";
   --uno: "flex items-center";
