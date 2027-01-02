@@ -17,6 +17,7 @@ import { SVG_ICONS } from '~/utils/svgIcons'
 import { version } from '../../package.json'
 import App from './views/App.vue'
 import { watchPageFont } from './watchPageFont'
+import { watchPlayerPictureInPicture } from './watchPlayerPictureInPicture'
 
 const isFirefox: boolean = /Firefox/i.test(navigator.userAgent)
 
@@ -192,6 +193,9 @@ async function initializePage() {
 }
 
 async function onDOMLoaded() {
+  if (!isInIframe() && isVideoOrBangumiPage() && location.pathname.startsWith('/video/'))
+    watchPlayerPictureInPicture()
+
   let originalTopBar: HTMLElement | null = null
 
   const changeHomePage = !isInIframe() && !settings.value.useOriginalBilibiliHomepage && isHomePage()
